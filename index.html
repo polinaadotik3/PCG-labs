@@ -6,110 +6,43 @@
     <title>Лабораторная работа 3 — Вариант 1</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-            font-family: 'Segoe UI', Tahoma, sans-serif;
-            background: #1e1e2e;
-            color: #e0e0e0;
-            padding: 20px;
-        }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #1e1e2e; color: #e0e0e0; padding: 20px; }
         .container { max-width: 1400px; margin: 0 auto; }
         header { text-align: center; margin-bottom: 20px; }
         header h1 { color: #89b4fa; margin-bottom: 5px; }
         header h2 { color: #a6e3a1; font-weight: normal; }
-        .controls {
-            background: #313244;
-            padding: 20px;
-            border-radius: 10px;
-            margin-bottom: 20px;
-        }
-        .control-group {
-            margin-bottom: 15px;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            align-items: center;
-        }
+        .controls { background: #313244; padding: 20px; border-radius: 10px; margin-bottom: 20px; }
+        .control-group { margin-bottom: 15px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
         .control-group label { font-weight: bold; }
-        button {
-            background: #89b4fa;
-            color: #1e1e2e;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 5px;
-            cursor: pointer;
-            font-weight: bold;
-            transition: background 0.2s;
-        }
+        .section-title { color: #f9e2af; font-size: 14px; margin-bottom: 8px; font-weight: bold; }
+        button { background: #89b4fa; color: #1e1e2e; border: none; padding: 10px 16px; border-radius: 5px; cursor: pointer; font-weight: bold; transition: background 0.2s; }
         button:hover:not(:disabled) { background: #b4d0fb; }
         button:disabled { background: #585b70; cursor: not-allowed; }
+        button.elem { background: #a6e3a1; }
+        button.elem:hover:not(:disabled) { background: #c3f0c0; }
         input[type="file"] { color: #e0e0e0; }
-        input[type="number"] {
-            width: 70px; padding: 5px; border-radius: 4px;
-            border: 1px solid #585b70; background: #1e1e2e; color: #e0e0e0;
-        }
-        .slider-row { display: flex; gap: 15px; align-items: center; }
-        .images {
-            display: flex; gap: 20px; flex-wrap: wrap;
-            justify-content: center; margin-bottom: 20px;
-        }
-        .image-block {
-            background: #313244; padding: 15px; border-radius: 10px;
-            text-align: center; flex: 1; min-width: 300px;
-        }
+        input[type="number"] { width: 70px; padding: 5px; border-radius: 4px; border: 1px solid #585b70; background: #1e1e2e; color: #e0e0e0; }
+        .slider-row { display: flex; gap: 15px; align-items: center; flex-wrap: wrap; }
+        .images { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; margin-bottom: 20px; }
+        .image-block { background: #313244; padding: 15px; border-radius: 10px; text-align: center; flex: 1; min-width: 300px; }
         .image-block h3 { color: #f9e2af; margin-bottom: 10px; }
-        .img-canvas {
-            max-width: 100%; background: #11111b;
-            border-radius: 5px; display: block; margin: 0 auto 10px;
-        }
-        .hist-canvas {
-            display: block;
-            margin: 0 auto;
-            background: #11111b;
-            border-radius: 5px;
-            width: 100%;
-            height: 150px;
-        }
-        .description {
-            background: #313244; padding: 20px;
-            border-radius: 10px; line-height: 1.6;
-        }
+        .img-canvas { max-width: 100%; background: #11111b; border-radius: 5px; display: block; margin: 0 auto 10px; }
+        .hist-canvas { display: block; margin: 0 auto; background: #11111b; border-radius: 5px; width: 100%; height: 150px; }
+        .description { background: #313244; padding: 20px; border-radius: 10px; line-height: 1.6; }
         .description h3 { color: #f9e2af; margin-bottom: 10px; }
         .description p { margin-bottom: 10px; }
-        code {
-            background: #1e1e2e; padding: 2px 6px;
-            border-radius: 3px; color: #a6e3a1;
-        }
-        .status {
-            text-align: center;
-            padding: 10px;
-            background: #45475a;
-            border-radius: 5px;
-            margin: 10px 0;
-            display: none;
-        }
+        code { background: #1e1e2e; padding: 2px 6px; border-radius: 3px; color: #a6e3a1; }
+        .status { text-align: center; padding: 10px; background: #45475a; border-radius: 5px; margin: 10px 0; display: none; }
         .status.active { display: block; }
-        .spinner {
-            display: inline-block;
-            width: 20px;
-            height: 20px;
-            border: 3px solid #89b4fa;
-            border-top: 3px solid transparent;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-            margin-right: 10px;
-            vertical-align: middle;
-        }
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
+        .spinner { display: inline-block; width: 20px; height: 20px; border: 3px solid #89b4fa; border-top: 3px solid transparent; border-radius: 50%; animation: spin 1s linear infinite; margin-right: 10px; vertical-align: middle; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     </style>
 </head>
 <body>
     <div class="container">
         <header>
             <h1>Лабораторная работа №3</h1>
-            <h2>Вариант 1: Гистограмма + линейное контрастирование</h2>
+            <h2>Вариант 1: Поэлементные операции + Гистограмма + линейное контрастирование</h2>
         </header>
 
         <section class="controls">
@@ -117,6 +50,21 @@
                 <label for="imageInput">Загрузить изображение:</label>
                 <input type="file" id="imageInput" accept="image/*">
             </div>
+
+            <div class="section-title">Поэлементные операции:</div>
+            <div class="control-group">
+                <button id="btnAdd" class="elem" disabled>Добавить константу</button>
+                <input type="number" id="addConst" value="50" min="-255" max="255" title="Константа C">
+                <button id="btnNeg" class="elem" disabled>Негатив</button>
+                <button id="btnMul" class="elem" disabled>Умножить на константу</button>
+                <input type="number" id="mulConst" value="1.5" step="0.1" min="0" max="10" title="Коэффициент K">
+                <button id="btnPower" class="elem" disabled>Степенное (гамма)</button>
+                <input type="number" id="gamma" value="0.5" step="0.1" min="0.1" max="3" title="Гамма">
+                <button id="btnLog" class="elem" disabled>Логарифмическое</button>
+                <input type="number" id="logConst" value="46" step="1" min="1" max="100" title="Константа C">
+            </div>
+
+            <div class="section-title">Контрастирование и эквализация гистограммы:</div>
             <div class="control-group">
                 <button id="btnLinear" disabled>Линейное контрастирование</button>
                 <button id="btnHistRGB" disabled>Выравнивание гистограммы (RGB)</button>
@@ -153,49 +101,43 @@
 
         <section class="description">
             <h3>Описание методов</h3>
-            <p><b>Линейное контрастирование:</b> растягивает диапазон яркостей изображения на весь диапазон [0, 255] по формуле:
-               <code>p' = (p - min) * 255 / (max - min)</code>. Усиливает контраст между тёмными и светлыми участками.</p>
-            <p><b>Выравнивание гистограммы (RGB):</b> эквализация применяется независимо к каждому цветовому каналу R, G, B.
-               Может приводить к изменению цветового баланса.</p>
-            <p><b>Выравнивание гистограммы (HSV):</b> изображение переводится в HSV, эквализуется только канал яркости V,
-               затем изображение возвращается в RGB. Сохраняет естественные цвета.</p>
+            <p><b>Поэлементные операции</b> — преобразования вида <code>p' = f(p)</code>, применяемые к каждому пикселю независимо. Все операции реализованы вложенными циклами по массиву <code>ImageData.data</code> (шаг 4 = R,G,B,A) с клиппингом в [0, 255]:</p>
+            <p>• <b>Добавление:</b> <code>p' = p + C</code> — смещение яркости. C&gt;0 осветляет, C&lt;0 затемняет. При больших C возникает клиппинг (потеря деталей в светах/тенях).</p>
+            <p>• <b>Негатив:</b> <code>p' = 255 − p</code> — инверсия: тёмное становится светлым.</p>
+            <p>• <b>Умножение:</b> <code>p' = p × K</code> — K&gt;1 усиливает контраст и яркость, K&lt;1 затемняет.</p>
+            <p>• <b>Степенное (гамма-коррекция):</b> <code>p' = 255 × (p/255)^γ</code> — γ&lt;1 осветляет тени, γ&gt;1 затемняет. Нелинейное преобразование.</p>
+            <p>• <b>Логарифмическое:</b> <code>p' = C × log(1 + p)</code> — растягивает тёмные области, сжимает светлые. Полезно для динамического диапазона.</p>
+            <p><b>Линейное контрастирование:</b> растягивает диапазон яркостей на [0, 255]: <code>p' = (p − min) × 255 / (max − min)</code>.</p>
+            <p><b>Эквализация RGB:</b> независимая эквализация каналов R, G, B через CDF и LUT. Может нарушать цветовой баланс.</p>
+            <p><b>Эквализация HSV:</b> перевод в HSV, эквализация только канала яркости V, обратный перевод. Сохраняет цвета.</p>
         </section>
     </div>
 
     <script>
-        // Максимальный размер изображения для обработки
         const MAX_IMAGE_SIZE = 800;
 
-        //Утилиты
+        //Утилиты 
         function getImageData(canvas) {
             return canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
         }
-
         function showStatus(text) {
             document.getElementById('status').classList.add('active');
             document.getElementById('statusText').textContent = text;
         }
-
-        function hideStatus() {
-            document.getElementById('status').classList.remove('active');
-        }
+        function hideStatus() { document.getElementById('status').classList.remove('active'); }
 
         function loadImageToCanvas(file, canvas) {
             showStatus('Загрузка изображения...');
             const img = new Image();
             img.onload = () => {
-                // Масштабируем если нужно
-                let width = img.width;
-                let height = img.height;
+                let width = img.width, height = img.height;
                 if (width > MAX_IMAGE_SIZE || height > MAX_IMAGE_SIZE) {
                     const scale = Math.min(MAX_IMAGE_SIZE / width, MAX_IMAGE_SIZE / height);
                     width = Math.round(width * scale);
                     height = Math.round(height * scale);
                 }
-                canvas.width = width;
-                canvas.height = height;
-                canvas.style.width = width + 'px';
-                canvas.style.height = height + 'px';
+                canvas.width = width; canvas.height = height;
+                canvas.style.width = width + 'px'; canvas.style.height = height + 'px';
                 canvas.getContext('2d').drawImage(img, 0, 0, width, height);
                 enableButtons();
                 hideStatus();
@@ -204,7 +146,7 @@
             img.src = URL.createObjectURL(file);
         }
 
-        //Цветовые пространства 
+        //Цветовые пространства
         function rgbToHsv(r, g, b) {
             r /= 255; g /= 255; b /= 255;
             const max = Math.max(r, g, b), min = Math.min(r, g, b);
@@ -221,7 +163,6 @@
             }
             return [h, s, v];
         }
-
         function hsvToRgb(h, s, v) {
             let r, g, b;
             const i = Math.floor(h * 6), f = h * 6 - i;
@@ -244,9 +185,7 @@
             const histB = new Array(256).fill(0);
             const data = imageData.data;
             for (let i = 0; i < data.length; i += 4) {
-                histR[data[i]]++;
-                histG[data[i + 1]]++;
-                histB[data[i + 2]]++;
+                histR[data[i]]++; histG[data[i + 1]]++; histB[data[i + 2]]++;
             }
             return { histR, histG, histB };
         }
@@ -255,82 +194,109 @@
             const ctx = canvas.getContext('2d');
             const w = canvas.width, h = canvas.height;
             ctx.clearRect(0, 0, w, h);
-
             const maxVal = Math.max(...hist.histR, ...hist.histG, ...hist.histB);
             if (maxVal === 0) return;
             const useLog = document.getElementById('logScale').checked;
-
-            // Проверка: изображение серое?
             let isGray = true;
             for (let i = 0; i < 256; i++) {
-                if (Math.abs(hist.histR[i] - hist.histG[i]) > 1 || 
-                    Math.abs(hist.histR[i] - hist.histB[i]) > 1) {
-                    isGray = false; break;
-                }
+                if (Math.abs(hist.histR[i] - hist.histG[i]) > 1 || Math.abs(hist.histR[i] - hist.histB[i]) > 1) { isGray = false; break; }
             }
-
             const colors = isGray ? ['#cccccc'] : ['#ff6b6b', '#6bff6b', '#6b6bff'];
             const hists = isGray ? [hist.histR] : [hist.histR, hist.histG, hist.histB];
-
             hists.forEach((histArr, idx) => {
-                ctx.strokeStyle = colors[idx];
-                ctx.lineWidth = 1.2;
-                ctx.globalAlpha = 0.75;
-                ctx.beginPath();
+                ctx.strokeStyle = colors[idx]; ctx.lineWidth = 1.2; ctx.globalAlpha = 0.75; ctx.beginPath();
                 for (let i = 0; i < 256; i++) {
                     const x = (i / 255) * w;
                     let y;
-                    if (useLog) {
-                        y = h - (Math.log(1 + histArr[i]) / Math.log(1 + maxVal)) * (h - 10) - 2;
-                    } else {
-                        y = h - (histArr[i] / maxVal) * (h - 10) - 2;
-                    }
+                    if (useLog) y = h - (Math.log(1 + histArr[i]) / Math.log(1 + maxVal)) * (h - 10) - 2;
+                    else y = h - (histArr[i] / maxVal) * (h - 10) - 2;
                     if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
                 }
                 ctx.stroke();
             });
             ctx.globalAlpha = 1;
-
+            ctx.font = '11px sans-serif';
             if (!isGray) {
-                ctx.font = '11px sans-serif';
                 ctx.fillStyle = '#ff6b6b'; ctx.fillText('R', w - 40, 14);
                 ctx.fillStyle = '#6bff6b'; ctx.fillText('G', w - 27, 14);
                 ctx.fillStyle = '#6b6bff'; ctx.fillText('B', w - 14, 14);
-            } else {
-                ctx.font = '11px sans-serif';
-                ctx.fillStyle = '#cccccc'; ctx.fillText('Gray', w - 35, 14);
-            }
-            ctx.fillStyle = '#888';
-            ctx.fillText('0', 2, h - 2);
-            ctx.fillText('255', w - 25, h - 2);
+            } else { ctx.fillStyle = '#cccccc'; ctx.fillText('Gray', w - 35, 14); }
+            ctx.fillStyle = '#888'; ctx.fillText('0', 2, h - 2); ctx.fillText('255', w - 25, h - 2);
         }
 
-        //1. Линейное контрастирование
-        function linearContrast(imageData, minVal, maxVal) {
-            const data = imageData.data;
-            const newImage = new ImageData(new Uint8ClampedArray(data), imageData.width, imageData.height);
-            const nd = newImage.data;
-            const range = maxVal - minVal;
-            if (range <= 0) return newImage;
-            for (let i = 0; i < nd.length; i += 4) {
-                for (let c = 0; c < 3; c++) {
-                    let v = nd[i + c];
-                    v = ((v - minVal) * 255) / range;
-                    nd[i + c] = Math.max(0, Math.min(255, v));
+        //Поэлементные операции
+        function addConstant(imageData, c) {
+            const nd = new ImageData(new Uint8ClampedArray(imageData.data), imageData.width, imageData.height);
+            const d = nd.data;
+            for (let i = 0; i < d.length; i += 4) {
+                for (let ch = 0; ch < 3; ch++) {
+                    let v = d[i + ch] + c;
+                    d[i + ch] = Math.max(0, Math.min(255, v));
                 }
             }
-            return newImage;
+            return nd;
+        }
+        function negative(imageData) {
+            const nd = new ImageData(new Uint8ClampedArray(imageData.data), imageData.width, imageData.height);
+            const d = nd.data;
+            for (let i = 0; i < d.length; i += 4) {
+                for (let ch = 0; ch < 3; ch++) d[i + ch] = 255 - d[i + ch];
+            }
+            return nd;
+        }
+        function multiply(imageData, k) {
+            const nd = new ImageData(new Uint8ClampedArray(imageData.data), imageData.width, imageData.height);
+            const d = nd.data;
+            for (let i = 0; i < d.length; i += 4) {
+                for (let ch = 0; ch < 3; ch++) {
+                    let v = d[i + ch] * k;
+                    d[i + ch] = Math.max(0, Math.min(255, Math.round(v)));
+                }
+            }
+            return nd;
+        }
+        function power(imageData, gamma) {
+            const nd = new ImageData(new Uint8ClampedArray(imageData.data), imageData.width, imageData.height);
+            const d = nd.data;
+            for (let i = 0; i < d.length; i += 4) {
+                for (let ch = 0; ch < 3; ch++) {
+                    let v = 255 * Math.pow(d[i + ch] / 255, gamma);
+                    d[i + ch] = Math.max(0, Math.min(255, Math.round(v)));
+                }
+            }
+            return nd;
+        }
+        function logTransform(imageData, c) {
+            const nd = new ImageData(new Uint8ClampedArray(imageData.data), imageData.width, imageData.height);
+            const d = nd.data;
+            for (let i = 0; i < d.length; i += 4) {
+                for (let ch = 0; ch < 3; ch++) {
+                    let v = c * Math.log(1 + d[i + ch]);
+                    d[i + ch] = Math.max(0, Math.min(255, Math.round(v)));
+                }
+            }
+            return nd;
         }
 
-        //2. Выравнивание гистограммы RGB
+        //Контрастирование
+        function linearContrast(imageData, minVal, maxVal) {
+            const nd = new ImageData(new Uint8ClampedArray(imageData.data), imageData.width, imageData.height);
+            const d = nd.data;
+            const range = maxVal - minVal;
+            if (range <= 0) return nd;
+            for (let i = 0; i < d.length; i += 4) {
+                for (let ch = 0; ch < 3; ch++) {
+                    let v = ((d[i + ch] - minVal) * 255) / range;
+                    d[i + ch] = Math.max(0, Math.min(255, v));
+                }
+            }
+            return nd;
+        }
         function equalizeHistogramRGB(imageData) {
             const data = imageData.data;
-            const w = imageData.width, h = imageData.height;
-            const total = w * h;
+            const w = imageData.width, h = imageData.height, total = w * h;
             const hist = [new Array(256).fill(0), new Array(256).fill(0), new Array(256).fill(0)];
-            for (let i = 0; i < data.length; i += 4) {
-                hist[0][data[i]]++; hist[1][data[i + 1]]++; hist[2][data[i + 2]]++;
-            }
+            for (let i = 0; i < data.length; i += 4) { hist[0][data[i]]++; hist[1][data[i+1]]++; hist[2][data[i+2]]++; }
             const lut = [new Array(256), new Array(256), new Array(256)];
             for (let c = 0; c < 3; c++) {
                 let sum = 0, cdfMin = -1;
@@ -340,23 +306,18 @@
                     lut[c][i] = Math.round(((sum - cdfMin) / (total - cdfMin)) * 255);
                 }
             }
-            const newImage = new ImageData(new Uint8ClampedArray(data), w, h);
-            const nd = newImage.data;
-            for (let i = 0; i < nd.length; i += 4) {
-                nd[i] = lut[0][nd[i]]; nd[i + 1] = lut[1][nd[i + 1]]; nd[i + 2] = lut[2][nd[i + 2]];
-            }
-            return newImage;
+            const nd = new ImageData(new Uint8ClampedArray(data), w, h);
+            const d = nd.data;
+            for (let i = 0; i < d.length; i += 4) { d[i] = lut[0][d[i]]; d[i+1] = lut[1][d[i+1]]; d[i+2] = lut[2][d[i+2]]; }
+            return nd;
         }
-
-        //3. Выравнивание гистограммы HSV
         function equalizeHistogramHSV(imageData) {
             const data = imageData.data;
-            const w = imageData.width, h = imageData.height;
-            const total = w * h;
+            const w = imageData.width, h = imageData.height, total = w * h;
             const histV = new Array(256).fill(0);
             const pixels = [];
             for (let i = 0; i < data.length; i += 4) {
-                const [hh, ss, vv] = rgbToHsv(data[i], data[i + 1], data[i + 2]);
+                const [hh, ss, vv] = rgbToHsv(data[i], data[i+1], data[i+2]);
                 const vInt = Math.round(vv * 255);
                 histV[vInt]++;
                 pixels.push({ i, h: hh, s: ss, vInt });
@@ -368,14 +329,14 @@
                 if (cdfMin === -1 && sum > 0) cdfMin = sum;
                 lutV[i] = Math.round(((sum - cdfMin) / (total - cdfMin)) * 255);
             }
-            const newImage = new ImageData(new Uint8ClampedArray(data), w, h);
-            const nd = newImage.data;
+            const nd = new ImageData(new Uint8ClampedArray(data), w, h);
+            const d = nd.data;
             for (const p of pixels) {
                 const newV = lutV[p.vInt] / 255;
                 const [r, g, b] = hsvToRgb(p.h, p.s, newV);
-                nd[p.i] = r; nd[p.i + 1] = g; nd[p.i + 2] = b;
+                d[p.i] = r; d[p.i+1] = g; d[p.i+2] = b;
             }
-            return newImage;
+            return nd;
         }
 
         //UI
@@ -388,30 +349,29 @@
         const btnLinear = document.getElementById('btnLinear');
         const btnHistRGB = document.getElementById('btnHistRGB');
         const btnHistHSV = document.getElementById('btnHistHSV');
+        const btnAdd = document.getElementById('btnAdd');
+        const btnNeg = document.getElementById('btnNeg');
+        const btnMul = document.getElementById('btnMul');
+        const btnPower = document.getElementById('btnPower');
+        const btnLog = document.getElementById('btnLog');
         const linMinInput = document.getElementById('linMin');
         const linMaxInput = document.getElementById('linMax');
         const autoMinMax = document.getElementById('autoMinMax');
 
         function enableButtons() {
-            btnLinear.disabled = false;
-            btnHistRGB.disabled = false;
-            btnHistHSV.disabled = false;
+            [btnLinear, btnHistRGB, btnHistHSV, btnAdd, btnNeg, btnMul, btnPower, btnLog]
+                .forEach(b => b.disabled = false);
         }
-
         function showOriginalHist() {
             drawHistogram(histOriginal, buildHistogram(getImageData(canvasOriginal)));
         }
-
         function applyMethod(methodFn, title) {
             showStatus('Обработка изображения...');
-            // Разблокируем UI на мгновение
             setTimeout(() => {
                 const result = methodFn(getImageData(canvasOriginal));
                 const ctx = canvasResult.getContext('2d');
-                canvasResult.width = result.width;
-                canvasResult.height = result.height;
-                canvasResult.style.width = result.width + 'px';
-                canvasResult.style.height = result.height + 'px';
+                canvasResult.width = result.width; canvasResult.height = result.height;
+                canvasResult.style.width = result.width + 'px'; canvasResult.style.height = result.height + 'px';
                 ctx.putImageData(result, 0, 0);
                 drawHistogram(histResult, buildHistogram(result));
                 resultTitle.textContent = title;
@@ -421,9 +381,25 @@
 
         imageInput.addEventListener('change', (e) => {
             const file = e.target.files[0];
-            if (file) {
-                loadImageToCanvas(file, canvasOriginal);
-            }
+            if (file) loadImageToCanvas(file, canvasOriginal);
+        });
+
+        btnAdd.addEventListener('click', () => {
+            const c = parseInt(document.getElementById('addConst').value);
+            applyMethod(img => addConstant(img, c), `Добавление константы C=${c}`);
+        });
+        btnNeg.addEventListener('click', () => applyMethod(negative, 'Негатив'));
+        btnMul.addEventListener('click', () => {
+            const k = parseFloat(document.getElementById('mulConst').value);
+            applyMethod(img => multiply(img, k), `Умножение на K=${k}`);
+        });
+        btnPower.addEventListener('click', () => {
+            const g = parseFloat(document.getElementById('gamma').value);
+            applyMethod(img => power(img, g), `Степенное γ=${g}`);
+        });
+        btnLog.addEventListener('click', () => {
+            const c = parseFloat(document.getElementById('logConst').value);
+            applyMethod(img => logTransform(img, c), `Логарифмическое C=${c}`);
         });
 
         btnLinear.addEventListener('click', () => {
@@ -441,20 +417,12 @@
             }
             applyMethod(img => linearContrast(img, minV, maxV), `Линейное контрастирование [${minV}, ${maxV}]`);
         });
-
-        btnHistRGB.addEventListener('click', () => {
-            applyMethod(equalizeHistogramRGB, 'Выравнивание гистограммы (RGB)');
-        });
-
-        btnHistHSV.addEventListener('click', () => {
-            applyMethod(equalizeHistogramHSV, 'Выравнивание гистограммы (HSV — только V)');
-        });
+        btnHistRGB.addEventListener('click', () => applyMethod(equalizeHistogramRGB, 'Выравнивание гистограммы (RGB)'));
+        btnHistHSV.addEventListener('click', () => applyMethod(equalizeHistogramHSV, 'Выравнивание гистограммы (HSV — только V)'));
 
         document.getElementById('logScale').addEventListener('change', () => {
             showOriginalHist();
-            if (canvasResult.width > 0) {
-                drawHistogram(histResult, buildHistogram(getImageData(canvasResult)));
-            }
+            if (canvasResult.width > 0) drawHistogram(histResult, buildHistogram(getImageData(canvasResult)));
         });
     </script>
 </body>
