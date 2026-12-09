@@ -1,1733 +1,714 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Лабораторная работа 5 — Вариант 1 (Интерактивная визуализация и теория)</title>
-  <style>
-    :root {
-      --bg: #0b1120;
-      --panel: #131c31;
-      --panel-2: #0f172a;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --border: #26354f;
-      --accent: #38bdf8;
-      --cyan: #22d3ee;
-      --green: #22c55e;
-      --red: #ef4444;
-      --amber: #f59e0b;
-      --purple: #a855f7;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лабораторные работы 6a, 6b, 6c — 3D Визуализация (Буква А)</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --panel-bg: #1e293b;
+            --border-color: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-hover: #0284c7;
+        }
 
-    * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
 
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.55;
-    }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
 
-    header {
-      background: var(--panel);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 24px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-    }
+        /* Левая панель управления */
+        .sidebar {
+            width: 390px;
+            background-color: var(--panel-bg);
+            border-right: 1px solid var(--border-color);
+            padding: 18px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
 
-    header h1 {
-      margin: 0;
-      font-size: 1.15rem;
-      font-weight: 700;
-    }
+        h1 {
+            font-size: 18px;
+            color: var(--accent);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+        }
 
-    header p {
-      margin: 2px 0 0;
-      font-size: 0.84rem;
-      color: var(--muted);
-    }
+        .card {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px;
+        }
 
-    .tabs {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+        .card h2 {
+            font-size: 14px;
+            margin-bottom: 10px;
+            color: #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
 
-    .tab-btn {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.88rem;
-      transition: 0.15s ease;
-    }
+        .badge {
+            font-size: 11px;
+            background: var(--accent);
+            color: #0f172a;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
 
-    .tab-btn.active {
-      background: var(--accent);
-      color: #082f49;
-      border-color: var(--accent);
-    }
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 8px;
+        }
 
-    .workspace {
-      display: grid;
-      grid-template-columns: 390px 1fr;
-      gap: 16px;
-      padding: 16px 24px;
-      max-width: 1600px;
-      margin: 0 auto;
-    }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
 
-    @media (max-width: 1024px) {
-      .workspace {
-        grid-template-columns: 1fr;
-      }
-    }
+        .input-group label {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
 
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-    }
+        input[type="number"] {
+            width: 100%;
+            background: #0f172a;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 5px 7px;
+            border-radius: 4px;
+            font-size: 13px;
+        }
 
-    .sidebar {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
 
-    .section-title {
-      font-size: 0.84rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--accent);
-      margin: 0 0 8px;
-    }
+        button {
+            width: 100%;
+            background: var(--accent);
+            color: #0f172a;
+            border: none;
+            padding: 7px 12px;
+            border-radius: 5px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
 
-    label {
-      display: block;
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
+        button:hover {
+            background: var(--accent-hover);
+            color: #fff;
+        }
 
-    textarea {
-      width: 100%;
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.82rem;
-      line-height: 1.45;
-      resize: vertical;
-    }
+        button.secondary {
+            background: #334155;
+            color: var(--text-main);
+        }
 
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
+        button.secondary:hover {
+            background: #475569;
+        }
 
-    button {
-      background: #2563eb;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 0.83rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.15s ease;
-    }
+        /* Матрица */
+        .matrix-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 12px;
+            text-align: right;
+        }
 
-    button:hover:not(:disabled) {
-      filter: brightness(1.12);
-    }
+        .matrix-table td {
+            padding: 4px 6px;
+            border: 1px solid #334155;
+            background: #0f172a;
+            color: #7dd3fc;
+        }
 
-    button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
+        /* Правая область визуализации */
+        .viewport-area {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            grid-template-rows: repeat(3, 1fr);
+            gap: 10px;
+            padding: 10px;
+        }
 
-    button.secondary {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
+        .canvas-box {
+            position: relative;
+            background: #0b1120;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+        }
 
-    button.play-btn {
-      background: #059669;
-    }
+        .main-3d {
+            grid-row: 1 / 4;
+            grid-column: 1 / 2;
+        }
 
-    .file-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px dashed var(--accent);
-      border-radius: 8px;
-      padding: 7px 11px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
+        .canvas-label {
+            position: absolute;
+            top: 10px;
+            left: 12px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid var(--border-color);
+            padding: 4px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: 600;
+            pointer-events: none;
+            z-index: 10;
+        }
 
-    .file-label input { display: none; }
+        .canvas-hint {
+            position: absolute;
+            bottom: 10px;
+            left: 12px;
+            font-size: 11px;
+            color: var(--text-muted);
+            background: rgba(15, 23, 42, 0.75);
+            padding: 4px 8px;
+            border-radius: 4px;
+            pointer-events: none;
+        }
 
-    .canvas-area {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
 
-    .player-bar {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 14px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .step-banner {
-      background: rgba(56, 189, 248, 0.1);
-      border-left: 3px solid var(--accent);
-      padding: 8px 12px;
-      border-radius: 6px;
-      font-size: 0.88rem;
-      color: #e2e8f0;
-    }
-
-    .speed-control {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    input[type="range"] {
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
-
-    canvas {
-      width: 100%;
-      height: 580px;
-      background: #080d1a;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      display: block;
-      cursor: grab;
-    }
-
-    .hint-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .legend {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      font-size: 0.79rem;
-      background: var(--panel-2);
-      padding: 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-    }
-
-    .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .swatch {
-      width: 16px;
-      height: 10px;
-      border-radius: 2px;
-      flex-shrink: 0;
-    }
-
-    .log-box {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.77rem;
-      max-height: 170px;
-      overflow-y: auto;
-      white-space: pre-wrap;
-      line-height: 1.42;
-      color: #cbd5e1;
-    }
-
-    .error-msg {
-      color: #f87171;
-      font-size: 0.82rem;
-      min-height: 18px;
-    }
-
-    .hidden { display: none !important; }
-
-    /* БЛОК ТЕОРИИ */
-    .theory-container {
-      max-width: 1600px;
-      margin: 8px auto 40px;
-      padding: 0 24px;
-    }
-
-    .theory-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-    }
-
-    @media (max-width: 1024px) {
-      .theory-grid { grid-template-columns: 1fr; }
-    }
-
-    .theory-card h2 {
-      margin-top: 0;
-      font-size: 1.1rem;
-      color: var(--accent);
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 8px;
-    }
-
-    .theory-card h3 {
-      font-size: 0.95rem;
-      color: #e2e8f0;
-      margin: 14px 0 6px;
-    }
-
-    .theory-card p, .theory-card li {
-      font-size: 0.9rem;
-      color: #cbd5e1;
-    }
-
-    .formula-box {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 14px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.84rem;
-      color: #38bdf8;
-      margin: 8px 0;
-      overflow-x: auto;
-    }
-
-    .bit-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 10px 0;
-      font-size: 0.83rem;
-      text-align: center;
-    }
-
-    .bit-table th, .bit-table td {
-      border: 1px solid var(--border);
-      padding: 6px;
-    }
-
-    .bit-table th {
-      background: var(--panel-2);
-      color: var(--accent);
-    }
-  </style>
+        .legend {
+            display: flex;
+            gap: 12px;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+        .legend span { display: flex; align-items: center; gap: 4px; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    </style>
 </head>
 <body>
-  <header>
-    <div>
-      <h1>Лабораторная работа 5 — Вариант 1</h1>
-      <p>Алгоритм Сазерленда — Коэна (явное уравнение прямой) и отсечение выпуклого многоугольника</p>
+
+    <!-- ПАНЕЛЬ УПРАВЛЕНИЯ -->
+    <div class="sidebar">
+        <h1>Лабораторная №6 (Вариант: Буква А)</h1>
+
+        <div class="legend">
+            <span><i class="dot" style="background:#ef4444"></i> Ось X</span>
+            <span><i class="dot" style="background:#22c55e"></i> Ось Y</span>
+            <span><i class="dot" style="background:#3b82f6"></i> Ось Z</span>
+        </div>
+
+        <!-- 1. Перенос -->
+        <div class="card">
+            <h2>1. Перенос (Сдвиг) <span class="badge">6b</span></h2>
+            <div class="grid-3">
+                <div class="input-group">
+                    <label>dX</label>
+                    <input type="number" id="tx" value="0.5" step="0.2">
+                </div>
+                <div class="input-group">
+                    <label>dY</label>
+                    <input type="number" id="ty" value="0" step="0.2">
+                </div>
+                <div class="input-group">
+                    <label>dZ</label>
+                    <input type="number" id="tz" value="0" step="0.2">
+                </div>
+            </div>
+            <button onclick="applyTranslation()">Применить перенос</button>
+        </div>
+
+        <!-- 2. Масштабирование -->
+        <div class="card">
+            <h2>2. Масштабирование <span class="badge">6b</span></h2>
+            <div class="grid-3">
+                <div class="input-group">
+                    <label>Sx</label>
+                    <input type="number" id="sx" value="1.2" step="0.1">
+                </div>
+                <div class="input-group">
+                    <label>Sy</label>
+                    <input type="number" id="sy" value="1.2" step="0.1">
+                </div>
+                <div class="input-group">
+                    <label>Sz</label>
+                    <input type="number" id="sz" value="1.2" step="0.1">
+                </div>
+            </div>
+            <button onclick="applyScaling()">Применить масштаб</button>
+        </div>
+
+        <!-- 3. Вращение вокруг произвольной оси -->
+        <div class="card">
+            <h2>3. Вращение вокруг произвольной оси <span class="badge">6b</span></h2>
+            <div class="grid-3">
+                <div class="input-group">
+                    <label>Точка P₀ (X)</label>
+                    <input type="number" id="px" value="0" step="0.5">
+                </div>
+                <div class="input-group">
+                    <label>Точка P₀ (Y)</label>
+                    <input type="number" id="py" value="0" step="0.5">
+                </div>
+                <div class="input-group">
+                    <label>Точка P₀ (Z)</label>
+                    <input type="number" id="pz" value="0" step="0.5">
+                </div>
+            </div>
+            <div class="grid-3">
+                <div class="input-group">
+                    <label>Вектор V (X)</label>
+                    <input type="number" id="vx" value="1" step="0.5">
+                </div>
+                <div class="input-group">
+                    <label>Вектор V (Y)</label>
+                    <input type="number" id="vy" value="1" step="0.5">
+                </div>
+                <div class="input-group">
+                    <label>Вектор V (Z)</label>
+                    <input type="number" id="vz" value="0" step="0.5">
+                </div>
+            </div>
+            <div class="input-group" style="margin-bottom: 8px;">
+                <label>Угол поворота (градусы)</label>
+                <input type="number" id="angle" value="30" step="5">
+            </div>
+            <button onclick="applyArbitraryRotation()">Повернуть вокруг оси</button>
+        </div>
+
+        <!-- Итоговая матрица преобразования -->
+        <div class="card">
+            <h2>Итоговая матрица преобразования (4×4)</h2>
+            <table class="matrix-table" id="matrixOutput"></table>
+        </div>
+
+        <button class="secondary" onclick="resetObject()">Сбросить в исходное положение</button>
     </div>
-    <div class="tabs">
-      <button class="tab-btn active" data-mode="part1">Часть 1: Отрезки (Сазерленд — Коэн)</button>
-      <button class="tab-btn" data-mode="part2">Часть 2: Выпуклый многоугольник</button>
+
+    <!-- ОБЛАСТЬ ВИЗУАЛИЗАЦИИ (6a + 6c) -->
+    <div class="viewport-area">
+        <!-- Главное 3D окно (6a) -->
+        <div class="canvas-box main-3d">
+            <div class="canvas-label">3D Вид (Каркасная модель буквы «А») — Лаб. 6a / 6b</div>
+            <canvas id="canvas3D"></canvas>
+            <div class="canvas-hint">ЛКМ + перетаскивание: вращение камеры | Колёсико: зум камеры</div>
+        </div>
+
+        <!-- Проекция Oxy (6c) -->
+        <div class="canvas-box">
+            <div class="canvas-label">Проекция на плоскость Oxy (Вид спереди, Z = 0) — Лаб. 6c</div>
+            <canvas id="canvasOxy"></canvas>
+        </div>
+
+        <!-- Проекция Oxz (6c) -->
+        <div class="canvas-box">
+            <div class="canvas-label">Проекция на плоскость Oxz (Вид сверху, Y = 0) — Лаб. 6c</div>
+            <canvas id="canvasOxz"></canvas>
+        </div>
+
+        <!-- Проекция Oyz (6c) -->
+        <div class="canvas-box">
+            <div class="canvas-label">Проекция на плоскость Oyz (Вид сбоку, X = 0) — Лаб. 6c</div>
+            <canvas id="canvasOyz"></canvas>
+        </div>
     </div>
-  </header>
 
-  <main class="workspace">
-    <!-- ЛЕВАЯ ПАНЕЛЬ -->
-    <aside class="card sidebar">
-      <!-- ЧАСТЬ 1 -->
-      <div id="part1-controls">
-        <p class="section-title">Входные данные (формат ЛР5)</p>
-        <label for="part1-input">
-          <code>n</code>, далее <code>X1 Y1 X2 Y2</code> (n строк), в конце <code>Xmin Ymin Xmax Ymax</code>:
-        </label>
-        <textarea id="part1-input" rows="8">5
--12 -4 14 9
--10 8 -2 12
-2 1 6 5
--14 -9 12 -7
--4 11 -4 -11
--8 -6 8 6</textarea>
+<script>
 
-        <div class="btn-row" style="margin-top: 8px;">
-          <button id="btn-apply-p1">Применить</button>
-          <label class="file-label">
-            Загрузить .txt
-            <input type="file" id="file-p1" accept=".txt,.dat,.csv" />
-          </label>
-          <button class="secondary" id="btn-preset-p1">Пример 1</button>
-          <button class="secondary" id="btn-preset-p1-2">Пример 2</button>
-        </div>
-      </div>
+// 1. ЗАДАНИЕ 3D-ОБЪЕКТА (БУКВА «А») МАССИВОМ ВЕРШИН И РЁБЕР (Лаб. 6a)
+const initialVertices = [
+    [-1.4, -1.8,  0.4, 1], 
+    [-0.8, -1.8,  0.4, 1], 
+    [-0.5, -0.8,  0.4, 1], 
+    [ 0.5, -0.8,  0.4, 1],
+    [ 0.8, -1.8,  0.4, 1], 
+    [ 1.4, -1.8,  0.4, 1], 
+    [ 0.3,  1.8,  0.4, 1], 
+    [-0.3,  1.8,  0.4, 1], 
+    [-0.35, -0.25, 0.4, 1], 
+    [ 0.35, -0.25, 0.4, 1], 
+    [ 0.0,   1.0,  0.4, 1], 
 
-      <!-- ЧАСТЬ 2 -->
-      <div id="part2-controls" class="hidden">
-        <p class="section-title">Отсекающий выпуклый многоугольник</p>
-        <label for="clipper-poly-input">
-          Вершины окна (<code>X Y</code> в строке — можно двигать прямо на графике!):
-        </label>
-        <textarea id="clipper-poly-input" rows="5">-7 -5
-7 -5
-9 2
-0 8
--9 2</textarea>
+    [-1.4, -1.8, -0.4, 1], 
+    [-0.8, -1.8, -0.4, 1], 
+    [-0.5, -0.8, -0.4, 1], 
+    [ 0.5, -0.8, -0.4, 1], 
+    [ 0.8, -1.8, -0.4, 1], 
+    [ 1.4, -1.8, -0.4, 1], 
+    [ 0.3,  1.8, -0.4, 1], 
+    [-0.3,  1.8, -0.4, 1], 
+    [-0.35, -0.25, -0.4, 1], 
+    [ 0.35, -0.25, -0.4, 1], 
+    [ 0.0,   1.0, -0.4, 1]  
+];
 
-        <p class="section-title" style="margin-top: 12px;">Отсекаемый многоугольник</p>
-        <label for="subject-poly-input">
-          Вершины фигуры (<code>X Y</code> в строке):
-        </label>
-        <textarea id="subject-poly-input" rows="6">-11 -2
--2 -9
-11 -1
-8 10
--4 7
--10 3</textarea>
+// Список рёбер
+const edges = [
+    [0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 0],
+    [8, 9], [9, 10], [10, 8],
 
-        <div class="btn-row" style="margin-top: 8px;">
-          <button id="btn-apply-p2">Применить</button>
-          <label class="file-label">
-            Загрузить .txt
-            <input type="file" id="file-p2" accept=".txt,.dat,.csv" />
-          </label>
-          <button class="secondary" id="btn-preset-p2">Сбросить пример</button>
-        </div>
-      </div>
+    [11, 12], [12, 13], [13, 14], [14, 15], [15, 16], [16, 17], [17, 18], [18, 11],
+    [19, 20], [20, 21], [21, 19],
 
-      <div id="error-box" class="error-msg"></div>
+    [0, 11], [1, 12], [2, 13], [3, 14], [4, 15], [5, 16], [6, 17], [7, 18],
+    [8, 19], [9, 20], [10, 21]
+];
 
-      <div>
-        <p class="section-title">Масштаб системы координат</p>
-        <div class="btn-row">
-          <button class="secondary" id="btn-fit">Автомасштаб</button>
-          <button class="secondary" id="btn-zoom-in">Масштаб +</button>
-          <button class="secondary" id="btn-zoom-out">Масштаб −</button>
-        </div>
-      </div>
+let totalTransformMatrix = createIdentityMatrix();
 
-      <div class="legend">
-        <div class="legend-item">
-          <span class="swatch" style="background: rgba(34,211,238,0.3); border: 2px solid #22d3ee;"></span>
-          <span>Отсекающее окно</span>
-        </div>
-        <div class="legend-item">
-          <span class="swatch" style="background: #64748b;"></span>
-          <span>Исходная фигура</span>
-        </div>
-        <div class="legend-item">
-          <span class="swatch" style="background: #22c55e;"></span>
-          <span>Видимая часть (итог)</span>
-        </div>
-        <div class="legend-item">
-          <span class="swatch" style="background: #ef4444;"></span>
-          <span>Отсечённая (невидимая) часть</span>
-        </div>
-      </div>
+let camYaw = -0.55;
+let camPitch = 0.35;
+let camZoom = 75;
 
-      <div>
-        <p class="section-title">Протокол вычислений</p>
-        <div id="log-box" class="log-box"></div>
-      </div>
-    </aside>
+// 2. МАТРИЧНАЯ АЛГЕБРА (ОДНОРОДНЫЕ КООРДИНАТЫ 4x4)
+function createIdentityMatrix() {
+    return [
+        [1, 0, 0, 0],
+        [0, 1, 0, 0],
+        [0, 0, 1, 0],
+        [0, 0, 0, 1]
+    ];
+}
 
-    <!-- ПРАВАЯ ПАНЕЛЬ С ХОЛСТОМ И АНИМАЦИЕЙ -->
-    <section class="card canvas-area">
-      <div class="player-bar">
-        <div class="btn-row">
-          <button id="btn-step-reset" class="secondary" title="В начало">⏮ В начало</button>
-          <button id="btn-step-prev" class="secondary" title="Шаг назад">◀ Назад</button>
-          <button id="btn-play" class="play-btn">▶ Анимация</button>
-          <button id="btn-step-next" class="secondary" title="Шаг вперёд">Вперёд ▶</button>
-          <button id="btn-step-end" class="secondary" title="Показать итог">Итог ⏭</button>
-        </div>
-        <div class="speed-control">
-          <span>Скорость:</span>
-          <input type="range" id="speed-range" min="250" max="1800" step="150" value="950" />
-          <span id="step-counter">Шаг 0 / 0</span>
-        </div>
-      </div>
-
-      <div id="step-banner" class="step-banner">
-        Нажмите «▶ Анимация» или «Вперёд ▶», чтобы пошагово увидеть процесс отсечения.
-      </div>
-
-      <canvas id="scene" width="1100" height="580"></canvas>
-
-      <div class="hint-bar">
-        <span>💡 <b>Интерактив:</b> перетаскивайте мышкой вершины многоугольников, концы отрезков или углы окна прямо на графике!</span>
-        <span id="coords-readout">X: 0.00, Y: 0.00</span>
-      </div>
-    </section>
-  </main>
-
-  <!-- ТЕОРЕТИЧЕСКИЙ БЛОК ВНИЗУ -->
-  <section class="theory-container">
-    <div class="theory-grid">
-      <!-- ТЕОРИЯ ЧАСТИ 1 -->
-      <article class="card theory-card">
-        <h2>Теория. Часть 1: Алгоритм Сазерленда — Коэна (явное задание прямой)</h2>
-        <p>
-          Алгоритм Сазерленда — Коэна предназначен для быстрого отсечения отрезков прямоугольным окном, стороны которого параллельны осям координат:
-          <code>[Xmin, Xmax] × [Ymin, Ymax]</code>.
-        </p>
-
-        <h3>1. Кодирование концевых точек (4-битный код области)</h3>
-        <p>
-          Плоскость делится границами окна на 9 областей. Каждой концевой точке <code>P(x, y)</code> присваивается 4-битный двоичный код <code>C = b₄b₃b₂b₁</code>:
-        </p>
-        <table class="bit-table">
-          <tr>
-            <th>Бит 4 (8 = 1000)</th>
-            <th>Бит 3 (4 = 0100)</th>
-            <th>Бит 2 (2 = 0010)</th>
-            <th>Бит 1 (1 = 0001)</th>
-          </tr>
-          <tr>
-            <td>Выше окна: <code>y &gt; Ymax</code></td>
-            <td>Ниже окна: <code>y &lt; Ymin</code></td>
-            <td>Правее окна: <code>x &gt; Xmax</code></td>
-            <td>Левее окна: <code>x &lt; Xmin</code></td>
-          </tr>
-        </table>
-        <p>Если точка лежит внутри окна, её код равен <code>0000</code>.</p>
-
-        <h3>2. Тривиальная проверка видимости</h3>
-        <ul>
-          <li><b>Полностью видим:</b> если <code>C₁ | C₂ == 0</code> (оба конца внутри окна) — отрезок принимается целиком.</li>
-          <li><b>Тривиально невидим:</b> если <code>(C₁ &amp; C₂) != 0</code> (оба конца лежат по одну внешнюю сторону от одной из границ окна) — отрезок полностью отбрасывается.</li>
-          <li><b>Частично видим:</b> если оба условия ложны, выбирается концевая точка с ненулевым кодом, находится её пересечение с соответствующей границей окна, и отсечённая внешняя часть отбрасывается.</li>
-        </ul>
-
-        <h3>3. Поиск пересечений через явное задание прямой</h3>
-        <p>
-          Прямая, проходящая через концы отрезка <code>P₁(x₁, y₁)</code> и <code>P₂(x₂, y₂)</code>, задаётся в явном виде (при <code>x₁ ≠ x₂</code>):
-        </p>
-        <div class="formula-box">
-          y = m · x + b, &nbsp;&nbsp;где &nbsp; m = (y₂ − y₁) / (x₂ − x₁), &nbsp;&nbsp; b = y₁ − m · x₁
-        </div>
-        <ul>
-          <li>Пересечение с вертикальной границей <code>x = Xгр</code> (<code>Xmin</code> или <code>Xmax</code>): <code>y = m · Xгр + b</code>.</li>
-          <li>Пересечение с горизонтальной границей <code>y = Yгр</code> (<code>Ymin</code> или <code>Ymax</code>): <code>x = (Yгр − b) / m</code> (при <code>m ≠ 0</code>).</li>
-          <li>Для строго вертикального отрезка (<code>x₁ = x₂</code>) используется уравнение <code>x = x₁</code>, и пересечение с <code>y = Yгр</code> имеет координаты <code>(x₁, Yгр)</code>.</li>
-        </ul>
-      </article>
-
-      <!-- ТЕОРИЯ ЧАСТИ 2 -->
-      <article class="card theory-card">
-        <h2>Теория. Часть 2: Алгоритм отсечения выпуклого многоугольника</h2>
-        <p>
-          Для отсечения произвольного многоугольника выпуклым многоугольным окном применяется <b>алгоритм Сазерленда — Ходжмана</b>. Основная идея заключается в последовательном отсечении исходного многоугольника каждой бесконечной прямой, содержащей ребро выпуклого окна.
-        </p>
-
-        <h3>1. Принцип полуплоскостей</h3>
-        <p>
-          Выпуклый многоугольник-отсекатель можно представить как пересечение <code>k</code> замкнутых полуплоскостей. При обходе вершин отсекателя против часовой стрелки внутренняя (видимая) область всегда лежит <b>слева</b> от направленного ребра <code>A → B</code>.
-        </p>
-        <div class="formula-box">
-          D(P) = (x_B − x_A)·(y_P − y_A) − (y_B − y_A)·(x_P − x_A) ≥ 0 &nbsp;⇒&nbsp; точка P внутри
-        </div>
-
-        <h3>2. Четыре правила обхода ребра S → E отсекаемого многоугольника</h3>
-        <p>
-          На каждом шаге берётся очередное ребро отсекателя <code>A → B</code> и последовательно проверяются все рёбра <code>S → E</code> текущего многоугольника. В новый список вершин записываются:
-        </p>
-        <ul>
-          <li><b>Случай 1 (S внутри, E внутри):</b> в выходной список добавляется вершина <code>E</code>.</li>
-          <li><b>Случай 2 (S внутри, E снаружи):</b> добавляется точка пересечения <code>I</code> ребра <code>SE</code> с прямой <code>AB</code> (часть <code>I → E</code> отсекается).</li>
-          <li><b>Случай 3 (S снаружи, E снаружи):</b> ничего не добавляется (всё ребро вне окна).</li>
-          <li><b>Случай 4 (S снаружи, E внутри):</b> добавляются точка пересечения <code>I</code> и вершина <code>E</code>.</li>
-        </ul>
-
-        <h3>3. Пересечение ребра S → E с границей A → B</h3>
-        <p>
-          Точка пересечения <code>I(x, y)</code> двух прямых находится через определители (векторное произведение):
-        </p>
-        <div class="formula-box">
-          I = S + t · (E − S), &nbsp;&nbsp;где &nbsp; t = ((A − S) × (B − A)) / ((E − S) × (B − A))
-        </div>
-        <p>
-          После прохождения всех рёбер выпуклого окна полученный список вершин образует точный видимый многоугольник.
-        </p>
-      </article>
-    </div>
-  </section>
-
-  <script>
-    // =========================================================================
-    // 1. МАТЕМАТИКА И ПОШАГОВАЯ ГЕНЕРАЦИЯ ДЛЯ ЧАСТИ 1 (САЗЕРЛЕНД — КОЭН)
-    // =========================================================================
-    const INSIDE = 0; // 0000
-    const LEFT   = 1; // 0001
-    const RIGHT  = 2; // 0010
-    const BOTTOM = 4; // 0100
-    const TOP    = 8; // 1000
-
-    function computeOutCode(x, y, xmin, ymin, xmax, ymax) {
-      let code = INSIDE;
-      if (x < xmin) code |= LEFT;
-      else if (x > xmax) code |= RIGHT;
-      if (y < ymin) code |= BOTTOM;
-      else if (y > ymax) code |= TOP;
-      return code;
-    }
-
-    function codeToBinary(code) {
-      return code.toString(2).padStart(4, "0");
-    }
-
-    function buildPart1Simulation(segments, rect) {
-      const { xmin, ymin, xmax, ymax } = rect;
-      const eps = 1e-12;
-      const steps = [];
-      const results = [];
-      const completedSegments = []; // { orig, clipped, accepted }
-
-      steps.push({
-        type: "init",
-        title: `Исходное состояние: ${segments.length} отрезков и окно [${xmin}; ${xmax}] × [${ymin}; ${ymax}].`,
-        completed: [],
-        active: null
-      });
-
-      segments.forEach((seg, idx) => {
-        let ax = seg.x1, ay = seg.y1;
-        let bx = seg.x2, by = seg.y2;
-        const dx = seg.x2 - seg.x1;
-        const dy = seg.y2 - seg.y1;
-        const isVertical = Math.abs(dx) < eps;
-        const isHorizontal = Math.abs(dy) < eps;
-
-        const m = isVertical ? null : dy / dx;
-        const b = isVertical ? null : seg.y1 - m * seg.x1;
-        const eqText = isVertical
-          ? `x = ${seg.x1.toFixed(2)}`
-          : `y = ${m.toFixed(2)}·x ${b >= 0 ? "+ " + b.toFixed(2) : "− " + Math.abs(b).toFixed(2)}`;
-
-        let codeA = computeOutCode(ax, ay, xmin, ymin, xmax, ymax);
-        let codeB = computeOutCode(bx, by, xmin, ymin, xmax, ymax);
-        const discardedPieces = [];
-        const intersections = [];
-
-        steps.push({
-          type: "inspect",
-          title: `Отрезок #${idx + 1} (${eqText}): коды концов C₁ = ${codeToBinary(codeA)}, C₂ = ${codeToBinary(codeB)}.`,
-          completed: JSON.parse(JSON.stringify(completedSegments)),
-          active: {
-            orig: seg,
-            curA: { x: ax, y: ay, code: codeA },
-            curB: { x: bx, y: by, code: codeB },
-            discarded: [],
-            intersections: [],
-            highlightEdge: null,
-            status: "checking"
-          }
-        });
-
-        let accept = false;
-        let guard = 0;
-
-        while (guard++ < 12) {
-          if ((codeA | codeB) === 0) {
-            accept = true;
-            steps.push({
-              type: "accept",
-              title: `Отрезок #${idx + 1}: C₁ | C₂ = 0000 → оставшаяся часть полностью внутри окна!`,
-              completed: JSON.parse(JSON.stringify(completedSegments)),
-              active: {
-                orig: seg,
-                curA: { x: ax, y: ay, code: codeA },
-                curB: { x: bx, y: by, code: codeB },
-                discarded: [...discardedPieces],
-                intersections: [...intersections],
-                highlightEdge: null,
-                status: "accepted"
-              }
-            });
-            break;
-          } else if ((codeA & codeB) !== 0) {
-            discardedPieces.push({ x1: ax, y1: ay, x2: bx, y2: by });
-            steps.push({
-              type: "reject",
-              title: `Отрезок #${idx + 1}: (C₁ & C₂) = ${codeToBinary(codeA & codeB)} ≠ 0000 → тривиально невидим, отбрасываем!`,
-              completed: JSON.parse(JSON.stringify(completedSegments)),
-              active: {
-                orig: seg,
-                curA: { x: ax, y: ay, code: codeA },
-                curB: { x: bx, y: by, code: codeB },
-                discarded: [...discardedPieces],
-                intersections: [...intersections],
-                highlightEdge: null,
-                status: "rejected"
-              }
-            });
-            break;
-          } else {
-            const outCodeOut = codeA !== 0 ? codeA : codeB;
-            let pt = null;
-            let edgeName = "";
-            let edgeLine = null;
-
-            if (outCodeOut & TOP) {
-              edgeName = `верхней границей Ymax = ${ymax}`;
-              edgeLine = { x1: xmin, y1: ymax, x2: xmax, y2: ymax };
-              pt = isVertical ? { x: seg.x1, y: ymax } : { x: (ymax - b) / m, y: ymax };
-            } else if (outCodeOut & BOTTOM) {
-              edgeName = `нижней границей Ymin = ${ymin}`;
-              edgeLine = { x1: xmin, y1: ymin, x2: xmax, y2: ymin };
-              pt = isVertical ? { x: seg.x1, y: ymin } : { x: (ymin - b) / m, y: ymin };
-            } else if (outCodeOut & RIGHT) {
-              edgeName = `правой границей Xmax = ${xmax}`;
-              edgeLine = { x1: xmax, y1: ymin, x2: xmax, y2: ymax };
-              pt = isHorizontal ? { x: xmax, y: seg.y1 } : { x: xmax, y: m * xmax + b };
-            } else if (outCodeOut & LEFT) {
-              edgeName = `левой границей Xmin = ${xmin}`;
-              edgeLine = { x1: xmin, y1: ymin, x2: xmin, y2: ymax };
-              pt = isHorizontal ? { x: xmin, y: seg.y1 } : { x: xmin, y: m * xmin + b };
+function multiplyMatrices(A, B) {
+    const res = createIdentityMatrix();
+    for (let i = 0; i < 4; i++) {
+        for (let j = 0; j < 4; j++) {
+            let sum = 0;
+            for (let k = 0; k < 4; k++) {
+                sum += A[i][k] * B[k][j];
             }
-
-            if (!pt) break;
-            intersections.push({ x: pt.x, y: pt.y });
-
-            if (outCodeOut === codeA) {
-              discardedPieces.push({ x1: ax, y1: ay, x2: pt.x, y2: pt.y });
-              ax = pt.x;
-              ay = pt.y;
-              codeA = computeOutCode(ax, ay, xmin, ymin, xmax, ymax);
-            } else {
-              discardedPieces.push({ x1: pt.x, y1: pt.y, x2: bx, y2: by });
-              bx = pt.x;
-              by = pt.y;
-              codeB = computeOutCode(bx, by, xmin, ymin, xmax, ymax);
-            }
-
-            steps.push({
-              type: "clip",
-              title: `Отрезок #${idx + 1}: пересечение (${eqText}) с ${edgeName} → точка (${pt.x.toFixed(2)}, ${pt.y.toFixed(2)}). Внешний хвост отсечён.`,
-              completed: JSON.parse(JSON.stringify(completedSegments)),
-              active: {
-                orig: seg,
-                curA: { x: ax, y: ay, code: codeA },
-                curB: { x: bx, y: by, code: codeB },
-                discarded: [...discardedPieces],
-                intersections: [...intersections],
-                highlightEdge: edgeLine,
-                newIntersection: pt,
-                status: "clipping"
-              }
-            });
-          }
+            res[i][j] = sum;
         }
-
-        const clippedSeg = accept ? { x1: ax, y1: ay, x2: bx, y2: by } : null;
-        completedSegments.push({
-          orig: seg,
-          clipped: clippedSeg,
-          discarded: discardedPieces,
-          accepted: accept
-        });
-        results.push({
-          index: idx + 1,
-          orig: seg,
-          accepted: accept,
-          segment: clippedSeg,
-          eqText
-        });
-      });
-
-      steps.push({
-        type: "done",
-        title: `Готово! Видимых отрезков: ${results.filter((r) => r.accepted).length} из ${results.length}. Зелёным показаны видимые части, красным — отсечённые.`,
-        completed: JSON.parse(JSON.stringify(completedSegments)),
-        active: null
-      });
-
-      return { steps, results };
     }
+    return res;
+}
 
-    // =========================================================================
-    // 2. МАТЕМАТИКА И ПОШАГОВАЯ ГЕНЕРАЦИЯ ДЛЯ ЧАСТИ 2 (ВЫПУКЛЫЙ МНОГОУГОЛЬНИК)
-    // =========================================================================
-    function signedArea2(poly) {
-      let sum = 0;
-      for (let i = 0; i < poly.length; i++) {
-        const a = poly[i];
-        const b = poly[(i + 1) % poly.length];
-        sum += a.x * b.y - b.x * a.y;
-      }
-      return sum;
-    }
+function transformVertex(M, v) {
+    const x = M[0][0] * v[0] + M[0][1] * v[1] + M[0][2] * v[2] + M[0][3] * v[3];
+    const y = M[1][0] * v[0] + M[1][1] * v[1] + M[1][2] * v[2] + M[1][3] * v[3];
+    const z = M[2][0] * v[0] + M[2][1] * v[1] + M[2][2] * v[2] + M[2][3] * v[3];
+    const w = M[3][0] * v[0] + M[3][1] * v[1] + M[3][2] * v[2] + M[3][3] * v[3];
+    return [x / w, y / w, z / w, 1];
+}
 
-    function ensureCCW(poly) {
-      return signedArea2(poly) < 0 ? [...poly].reverse() : [...poly];
-    }
+function getTranslationMatrix(dx, dy, dz) {
+    return [
+        [1, 0, 0, dx],
+        [0, 1, 0, dy],
+        [0, 0, 1, dz],
+        [0, 0, 0, 1]
+    ];
+}
 
-    function isConvexPolygon(poly) {
-      if (poly.length < 3) return false;
-      const n = poly.length;
-      let sign = 0;
-      for (let i = 0; i < n; i++) {
-        const p0 = poly[i];
-        const p1 = poly[(i + 1) % n];
-        const p2 = poly[(i + 2) % n];
-        const cross = (p1.x - p0.x) * (p2.y - p1.y) - (p1.y - p0.y) * (p2.x - p1.x);
-        if (Math.abs(cross) > 1e-9) {
-          const s = cross > 0 ? 1 : -1;
-          if (sign === 0) sign = s;
-          else if (sign !== s) return false;
+function getScalingMatrix(sx, sy, sz) {
+    return [
+        [sx, 0,  0,  0],
+        [0,  sy, 0,  0],
+        [0,  0,  sz, 0],
+        [0,  0,  0,  1]
+    ];
+}
+
+function getArbitraryRotationMatrix(px, py, pz, vx, vy, vz, theta) {
+    const len = Math.hypot(vx, vy, vz);
+    if (len === 0) return createIdentityMatrix();
+
+    const ux = vx / len;
+    const uy = vy / len;
+    const uz = vz / len;
+
+    const c = Math.cos(theta);
+    const s = Math.sin(theta);
+    const t = 1 - c;
+
+    const T1 = getTranslationMatrix(-px, -py, -pz);
+
+    const R = [
+        [t * ux * ux + c,      t * ux * uy - s * uz, t * ux * uz + s * uy, 0],
+        [t * ux * uy + s * uz, t * uy * uy + c,      t * uy * uz - s * ux, 0],
+        [t * ux * uz - s * uy, t * uy * uz + s * ux, t * uz * uz + c,      0],
+        [0,                    0,                    0,                    1]
+    ];
+
+    const T2 = getTranslationMatrix(px, py, pz);
+
+    return multiplyMatrices(T2, multiplyMatrices(R, T1));
+}
+
+// 3. ОБРАБОТЧИКИ КНОПОК ПРЕОБРАЗОВАНИЙ (Лаб. 6b)
+function applyTranslation() {
+    const dx = parseFloat(document.getElementById('tx').value) || 0;
+    const dy = parseFloat(document.getElementById('ty').value) || 0;
+    const dz = parseFloat(document.getElementById('tz').value) || 0;
+
+    const M = getTranslationMatrix(dx, dy, dz);
+    totalTransformMatrix = multiplyMatrices(M, totalTransformMatrix);
+    updateAll();
+}
+
+function applyScaling() {
+    const sx = parseFloat(document.getElementById('sx').value) || 1;
+    const sy = parseFloat(document.getElementById('sy').value) || 1;
+    const sz = parseFloat(document.getElementById('sz').value) || 1;
+
+    const M = getScalingMatrix(sx, sy, sz);
+    totalTransformMatrix = multiplyMatrices(M, totalTransformMatrix);
+    updateAll();
+}
+
+function applyArbitraryRotation() {
+    const px = parseFloat(document.getElementById('px').value) || 0;
+    const py = parseFloat(document.getElementById('py').value) || 0;
+    const pz = parseFloat(document.getElementById('pz').value) || 0;
+
+    const vx = parseFloat(document.getElementById('vx').value) || 0;
+    const vy = parseFloat(document.getElementById('vy').value) || 0;
+    const vz = parseFloat(document.getElementById('vz').value) || 0;
+
+    const deg = parseFloat(document.getElementById('angle').value) || 0;
+    const rad = (deg * Math.PI) / 180;
+
+    const M = getArbitraryRotationMatrix(px, py, pz, vx, vy, vz, rad);
+    totalTransformMatrix = multiplyMatrices(M, totalTransformMatrix);
+    updateAll();
+}
+
+function resetObject() {
+    totalTransformMatrix = createIdentityMatrix();
+    updateAll();
+}
+
+function renderMatrixTable() {
+    const table = document.getElementById('matrixOutput');
+    let html = '';
+    for (let i = 0; i < 4; i++) {
+        html += '<tr>';
+        for (let j = 0; j < 4; j++) {
+            const val = totalTransformMatrix[i][j];
+            html += `<td>${val.toFixed(3)}</td>`;
         }
-      }
-      return sign !== 0;
+        html += '</tr>';
+    }
+    table.innerHTML = html;
+}
+
+// 4. ОТРИСОВКА 3D-СЦЕНЫ И ОРТОГРАФИЧЕСКИХ ПРОЕКЦИЙ (Лаб. 6a, 6c)
+function project3DToScreen(point, width, height) {
+    const [x, y, z] = point;
+
+    const cosY = Math.cos(camYaw), sinY = Math.sin(camYaw);
+    const x1 = x * cosY - z * sinY;
+    const z1 = x * sinY + z * cosY;
+
+    const cosX = Math.cos(camPitch), sinX = Math.sin(camPitch);
+    const y2 = y * cosX - z1 * sinX;
+    const z2 = y * sinX + z1 * cosX;
+
+    const fov = 8;
+    const factor = fov / (fov + z2 + 5);
+
+    return {
+        x: width / 2 + x1 * camZoom * factor * 1.6,
+        y: height / 2 - y2 * camZoom * factor * 1.6
+    };
+}
+
+function drawLine2D(ctx, p1, p2, color, width = 1.5, dash = []) {
+    ctx.beginPath();
+    ctx.setLineDash(dash);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.moveTo(p1.x, p1.y);
+    ctx.lineTo(p2.x, p2.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+}
+
+function draw3DScene(transformedVertices) {
+    const canvas = document.getElementById('canvas3D');
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    for (let i = -4; i <= 4; i++) {
+        const pA = project3DToScreen([i, 0, -4], w, h);
+        const pB = project3DToScreen([i, 0,  4], w, h);
+        drawLine2D(ctx, pA, pB, 'rgba(148, 163, 184, 0.12)', 1);
+
+        const pC = project3DToScreen([-4, 0, i], w, h);
+        const pD = project3DToScreen([ 4, 0, i], w, h);
+        drawLine2D(ctx, pC, pD, 'rgba(148, 163, 184, 0.12)', 1);
     }
 
-    function isInsideEdge(p, a, b) {
-      const cross = (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
-      return cross >= -1e-9;
+    const origin = project3DToScreen([0, 0, 0], w, h);
+    const axisX = project3DToScreen([3.5, 0, 0], w, h);
+    const axisY = project3DToScreen([0, 3.5, 0], w, h);
+    const axisZ = project3DToScreen([0, 0, 3.5], w, h);
+
+    drawLine2D(ctx, origin, axisX, '#ef4444', 2.2);
+    drawLine2D(ctx, origin, axisY, '#22c55e', 2.2);
+    drawLine2D(ctx, origin, axisZ, '#3b82f6', 2.2);
+
+    ctx.font = 'bold 13px sans-serif';
+    ctx.fillStyle = '#ef4444'; ctx.fillText('X', axisX.x + 6, axisX.y);
+    ctx.fillStyle = '#22c55e'; ctx.fillText('Y', axisY.x + 6, axisY.y);
+    ctx.fillStyle = '#3b82f6'; ctx.fillText('Z', axisZ.x + 6, axisZ.y);
+
+    const px = parseFloat(document.getElementById('px').value) || 0;
+    const py = parseFloat(document.getElementById('py').value) || 0;
+    const pz = parseFloat(document.getElementById('pz').value) || 0;
+    const vx = parseFloat(document.getElementById('vx').value) || 0;
+    const vy = parseFloat(document.getElementById('vy').value) || 0;
+    const vz = parseFloat(document.getElementById('vz').value) || 0;
+    const len = Math.hypot(vx, vy, vz);
+    if (len > 0) {
+        const ux = vx / len, uy = vy / len, uz = vz / len;
+        const rotStart = project3DToScreen([px - ux * 4, py - uy * 4, pz - uz * 4], w, h);
+        const rotEnd   = project3DToScreen([px + ux * 4, py + uy * 4, pz + uz * 4], w, h);
+        drawLine2D(ctx, rotStart, rotEnd, '#facc15', 1.5, [6, 5]);
     }
 
-    function lineSegmentIntersection(s, e, a, b) {
-      const dcX = e.x - s.x;
-      const dcY = e.y - s.y;
-      const dpX = a.x - b.x;
-      const dpY = a.y - b.y;
-      const n1 = a.x * b.y - a.y * b.x;
-      const n2 = s.x * e.y - s.y * e.x;
-      const denom = dpX * dcY - dpY * dcX;
-      if (Math.abs(denom) < 1e-12) return { x: e.x, y: e.y };
-      return {
-        x: (n1 * dcX - n2 * dpX) / denom,
-        y: (n1 * dcY - n2 * dpY) / denom
-      };
+    const projected = transformedVertices.map(v => project3DToScreen(v, w, h));
+    for (const [i, j] of edges) {
+        drawLine2D(ctx, projected[i], projected[j], '#38bdf8', 2.2);
     }
 
-    function buildPart2Simulation(subjectPoly, clipperPoly) {
-      const ccwClipper = ensureCCW(clipperPoly);
-      let currentPoly = subjectPoly.map((p) => ({ ...p }));
-      const steps = [];
-
-      steps.push({
-        type: "init",
-        title: `Исходный многоугольник (${subjectPoly.length} верш.) и выпуклое окно (${ccwClipper.length} граней).`,
-        currentPoly: currentPoly.map((p) => ({ ...p })),
-        clipEdge: null,
-        testEdge: null,
-        intersections: [],
-        isFinal: false
-      });
-
-      for (let i = 0; i < ccwClipper.length; i++) {
-        const a = ccwClipper[i];
-        const b = ccwClipper[(i + 1) % ccwClipper.length];
-        const inputList = currentPoly;
-        const nextPoly = [];
-        const edgeIntersections = [];
-
-        if (inputList.length === 0) break;
-
-        steps.push({
-          type: "edge_start",
-          title: `Грань отсекателя #${i + 1}: (${a.x.toFixed(1)}, ${a.y.toFixed(1)}) → (${b.x.toFixed(1)}, ${b.y.toFixed(1)}). Отсекаем всё, что правее прямой.`,
-          currentPoly: inputList.map((p) => ({ ...p })),
-          clipEdge: { a, b },
-          testEdge: null,
-          intersections: [],
-          isFinal: false
-        });
-
-        let s = inputList[inputList.length - 1];
-        for (const e of inputList) {
-          const sIn = isInsideEdge(s, a, b);
-          const eIn = isInsideEdge(e, a, b);
-          let newPt = null;
-          let caseDesc = "";
-
-          if (sIn && eIn) {
-            nextPoly.push({ ...e });
-            caseDesc = "Случай 1 (обе внутри): сохраняем конец E.";
-          } else if (sIn && !eIn) {
-            newPt = lineSegmentIntersection(s, e, a, b);
-            nextPoly.push(newPt);
-            edgeIntersections.push(newPt);
-            caseDesc = `Случай 2 (выход наружу): найдена точка пересечения (${newPt.x.toFixed(2)}, ${newPt.y.toFixed(2)}), хвост отрезан.`;
-          } else if (!sIn && eIn) {
-            newPt = lineSegmentIntersection(s, e, a, b);
-            nextPoly.push(newPt, { ...e });
-            edgeIntersections.push(newPt);
-            caseDesc = `Случай 4 (вход внутрь): добавляем пересечение (${newPt.x.toFixed(2)}, ${newPt.y.toFixed(2)}) и вершину E.`;
-          } else {
-            caseDesc = "Случай 3 (обе снаружи): ребро полностью отброшено.";
-          }
-
-          steps.push({
-            type: "edge_check",
-            title: `Грань #${i + 1} · Ребро (${s.x.toFixed(1)}, ${s.y.toFixed(1)}) → (${e.x.toFixed(1)}, ${e.y.toFixed(1)}): ${caseDesc}`,
-            currentPoly: inputList.map((p) => ({ ...p })),
-            partialPoly: nextPoly.map((p) => ({ ...p })),
-            clipEdge: { a, b },
-            testEdge: { s, e, sIn, eIn },
-            intersections: [...edgeIntersections],
-            newPoint: newPt,
-            isFinal: false
-          });
-
-          s = e;
-        }
-
-        currentPoly = nextPoly;
-        steps.push({
-          type: "edge_done",
-          title: `После отсечения гранью #${i + 1}: осталось ${currentPoly.length} вершин.`,
-          currentPoly: currentPoly.map((p) => ({ ...p })),
-          clipEdge: { a, b },
-          testEdge: null,
-          intersections: edgeIntersections,
-          isFinal: false
-        });
-      }
-
-      steps.push({
-        type: "done",
-        title: `Отсечение многоугольника завершено! Видимый многоугольник содержит ${currentPoly.length} вершин.`,
-        currentPoly: currentPoly.map((p) => ({ ...p })),
-        clipEdge: null,
-        testEdge: null,
-        intersections: [],
-        isFinal: true
-      });
-
-      return { steps, clippedPoly: currentPoly, ccwClipper };
-    }
-
-    // =========================================================================
-    // 3. ПАРСИНГ ВХОДНЫХ ДАННЫХ И СИНХРОНИЗАЦИЯ С ТЕКСТОВЫМИ ПОЛЯМИ
-    // =========================================================================
-    function tokenizeNumbers(text) {
-      const cleaned = text
-        .split("\n")
-        .map((line) => line.replace(/\*.*$/, "").trim())
-        .filter((line) => line.length > 0)
-        .join(" ");
-      if (!cleaned.trim()) return [];
-      return cleaned.trim().split(/[\s,;]+/).map(Number);
-    }
-
-    function parsePart1Input(text) {
-      const nums = tokenizeNumbers(text);
-      if (nums.length < 5 || nums.some(Number.isNaN)) {
-        throw new Error("Некорректные числа во входных данных Части 1.");
-      }
-      const n = Math.trunc(nums[0]);
-      if (n < 0) throw new Error("Число отрезков n не может быть отрицательным.");
-      const expectedLen = 1 + n * 4 + 4;
-      if (nums.length !== expectedLen) {
-        throw new Error(`Ожидалось ${expectedLen} чисел (n=${n}, ${n} отрезков и 4 координаты окна), получено ${nums.length}.`);
-      }
-
-      const segments = [];
-      let idx = 1;
-      for (let i = 0; i < n; i++) {
-        segments.push({
-          x1: nums[idx++],
-          y1: nums[idx++],
-          x2: nums[idx++],
-          y2: nums[idx++]
-        });
-      }
-
-      const xmin = nums[idx++], ymin = nums[idx++], xmax = nums[idx++], ymax = nums[idx++];
-      if (xmin >= xmax || ymin >= ymax) {
-        throw new Error("Должно выполняться Xmin < Xmax и Ymin < Ymax.");
-      }
-
-      return {
-        segments,
-        rect: { xmin, ymin, xmax, ymax }
-      };
-    }
-
-    function serializePart1Input(segments, rect) {
-      const fmt = (v) => Number(v.toFixed(2));
-      const lines = [String(segments.length)];
-      segments.forEach((s) => {
-        lines.push(`${fmt(s.x1)} ${fmt(s.y1)} ${fmt(s.x2)} ${fmt(s.y2)}`);
-      });
-      lines.push(`${fmt(rect.xmin)} ${fmt(rect.ymin)} ${fmt(rect.xmax)} ${fmt(rect.ymax)}`);
-      return lines.join("\n");
-    }
-
-    function parsePolygonInput(text, label) {
-      const lines = text
-        .split("\n")
-        .map((l) => l.replace(/\*.*$/, "").trim())
-        .filter((l) => l.length > 0);
-      if (lines.length < 3) {
-        throw new Error(`Для «${label}» нужно минимум 3 вершины.`);
-      }
-      return lines.map((line, i) => {
-        const parts = line.split(/[\s,;]+/).map(Number);
-        if (parts.length < 2 || parts.some(Number.isNaN)) {
-          throw new Error(`Ошибка в строке ${i + 1} для «${label}»: ожидаются X Y.`);
-        }
-        return { x: parts[0], y: parts[1] };
-      });
-    }
-
-    function serializePolygonInput(poly) {
-      const fmt = (v) => Number(v.toFixed(2));
-      return poly.map((p) => `${fmt(p.x)} ${fmt(p.y)}`).join("\n");
-    }
-
-    // =========================================================================
-    // 4. УПРАВЛЕНИЕ СОСТОЯНИЕМ, АНИМАЦИЕЙ И ХОЛСТОМ
-    // =========================================================================
-    const canvas = document.getElementById("scene");
-    const ctx = canvas.getContext("2d");
-    const errorBox = document.getElementById("error-box");
-    const logBox = document.getElementById("log-box");
-    const stepBanner = document.getElementById("step-banner");
-    const stepCounter = document.getElementById("step-counter");
-    const coordsReadout = document.getElementById("coords-readout");
-    const btnPlay = document.getElementById("btn-play");
-
-    let mode = "part1";
-    let scale = 32;
-    let offsetX = canvas.width / 2;
-    let offsetY = canvas.height / 2;
-
-    let dataP1 = null; // { segments, rect, sim: { steps, results } }
-    let dataP2 = null; // { clipper, subject, sim: { steps, clippedPoly, ccwClipper } }
-
-    let currentStepIdx = 0;
-    let playTimer = null;
-
-    function stopAnimation() {
-      if (playTimer) {
-        clearInterval(playTimer);
-        playTimer = null;
-      }
-      btnPlay.textContent = "▶ Анимация";
-    }
-
-    function getActiveSteps() {
-      if (mode === "part1" && dataP1) return dataP1.sim.steps;
-      if (mode === "part2" && dataP2) return dataP2.sim.steps;
-      return [];
-    }
-
-    function setStep(idx) {
-      const steps = getActiveSteps();
-      if (steps.length === 0) return;
-      currentStepIdx = Math.max(0, Math.min(idx, steps.length - 1));
-      stepCounter.textContent = `Шаг ${currentStepIdx + 1} / ${steps.length}`;
-      stepBanner.textContent = steps[currentStepIdx].title;
-      render();
-    }
-
-    function startAnimation() {
-      const steps = getActiveSteps();
-      if (steps.length === 0) return;
-      if (currentStepIdx >= steps.length - 1) {
-        currentStepIdx = 0;
-      }
-      stopAnimation();
-      btnPlay.textContent = "⏸ Пауза";
-      setStep(currentStepIdx);
-
-      const delay = 2050 - Number(document.getElementById("speed-range").value);
-      playTimer = setInterval(() => {
-        if (currentStepIdx < steps.length - 1) {
-          setStep(currentStepIdx + 1);
-        } else {
-          stopAnimation();
-        }
-      }, delay);
-    }
-
-    function worldToScreen(wx, wy) {
-      return {
-        sx: offsetX + wx * scale,
-        sy: offsetY - wy * scale
-      };
-    }
-
-    function screenToWorld(sx, sy) {
-      return {
-        wx: (sx - offsetX) / scale,
-        wy: (offsetY - sy) / scale
-      };
-    }
-
-    function niceStep(rawStep) {
-      const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
-      const norm = rawStep / mag;
-      if (norm < 1.5) return mag;
-      if (norm < 3.5) return 2 * mag;
-      if (norm < 7.5) return 5 * mag;
-      return 10 * mag;
-    }
-
-    function drawCoordinateSystem() {
-      const w = canvas.width;
-      const h = canvas.height;
-      ctx.clearRect(0, 0, w, h);
-
-      const minWorld = screenToWorld(0, h);
-      const maxWorld = screenToWorld(w, 0);
-      const step = niceStep(70 / scale);
-
-      const startX = Math.floor(minWorld.wx / step) * step;
-      const endX = Math.ceil(maxWorld.wx / step) * step;
-      const startY = Math.floor(minWorld.wy / step) * step;
-      const endY = Math.ceil(maxWorld.wy / step) * step;
-
-      // Сетка
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = "#131e36";
-      ctx.beginPath();
-      for (let x = startX; x <= endX; x += step) {
-        const { sx } = worldToScreen(x, 0);
-        ctx.moveTo(sx, 0);
-        ctx.lineTo(sx, h);
-      }
-      for (let y = startY; y <= endY; y += step) {
-        const { sy } = worldToScreen(0, y);
-        ctx.moveTo(0, sy);
-        ctx.lineTo(w, sy);
-      }
-      ctx.stroke();
-
-      // Оси
-      const origin = worldToScreen(0, 0);
-      ctx.strokeStyle = "#475569";
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(0, origin.sy);
-      ctx.lineTo(w, origin.sy);
-      ctx.moveTo(origin.sx, 0);
-      ctx.lineTo(origin.sx, h);
-      ctx.stroke();
-
-      // Подписи делений
-      ctx.fillStyle = "#64748b";
-      ctx.font = "11px ui-monospace, monospace";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "top";
-      for (let x = startX; x <= endX; x += step) {
-        if (Math.abs(x) < step * 0.01) continue;
-        const { sx } = worldToScreen(x, 0);
-        const labelY = Math.min(Math.max(origin.sy + 5, 4), h - 18);
-        ctx.fillText(Number(x.toFixed(3)).toString(), sx, labelY);
-      }
-
-      ctx.textAlign = "left";
-      ctx.textBaseline = "middle";
-      for (let y = startY; y <= endY; y += step) {
-        if (Math.abs(y) < step * 0.01) continue;
-        const { sy } = worldToScreen(0, y);
-        const labelX = Math.min(Math.max(origin.sx + 6, 4), w - 36);
-        ctx.fillText(Number(y.toFixed(3)).toString(), labelX, sy);
-      }
-
-      ctx.fillStyle = "#cbd5e1";
-      ctx.font = "bold 12px sans-serif";
-      ctx.fillText("Y", Math.min(origin.sx + 8, w - 20), 14);
-      ctx.fillText("X", w - 18, Math.min(Math.max(origin.sy - 12, 14), h - 12));
-    }
-
-    function drawSegment(x1, y1, x2, y2, color, width = 2, dashed = false) {
-      const p1 = worldToScreen(x1, y1);
-      const p2 = worldToScreen(x2, y2);
-      ctx.save();
-      ctx.strokeStyle = color;
-      ctx.lineWidth = width;
-      if (dashed) ctx.setLineDash([6, 5]);
-      ctx.beginPath();
-      ctx.moveTo(p1.sx, p1.sy);
-      ctx.lineTo(p2.sx, p2.sy);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    function drawHandle(wx, wy, color, label = "", radius = 5.5) {
-      const { sx, sy } = worldToScreen(wx, wy);
-      ctx.save();
-      ctx.fillStyle = color;
-      ctx.strokeStyle = "#080d1a";
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      ctx.arc(sx, sy, radius, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      if (label) {
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = "bold 11px ui-monospace, monospace";
-        ctx.fillText(label, sx + 8, sy - 6);
-      }
-      ctx.restore();
-    }
-
-    function drawPolygon(poly, strokeColor, fillColor, lineWidth = 2, dashed = false) {
-      if (!poly || poly.length === 0) return;
-      ctx.save();
-      ctx.beginPath();
-      poly.forEach((pt, idx) => {
-        const { sx, sy } = worldToScreen(pt.x, pt.y);
-        if (idx === 0) ctx.moveTo(sx, sy);
-        else ctx.lineTo(sx, sy);
-      });
-      ctx.closePath();
-      if (fillColor) {
-        ctx.fillStyle = fillColor;
+    ctx.fillStyle = '#f8fafc';
+    for (const p of projected) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
         ctx.fill();
-      }
-      ctx.strokeStyle = strokeColor;
-      ctx.lineWidth = lineWidth;
-      if (dashed) ctx.setLineDash([6, 4]);
-      ctx.stroke();
-      ctx.restore();
+    }
+}
+
+// Ортографическая проекция (Лаб. 6c)
+function drawOrthoProjection(canvasId, transformedVertices, axisH, axisV, colorH, colorV, labelH, labelV) {
+    const canvas = document.getElementById(canvasId);
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const cx = w / 2;
+    const cy = h / 2;
+    const scale = Math.min(w, h) / 7;
+
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.1)';
+    ctx.lineWidth = 1;
+    for (let i = -5; i <= 5; i++) {
+        ctx.beginPath();
+        ctx.moveTo(cx + i * scale, 0);
+        ctx.lineTo(cx + i * scale, h);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(0, cy + i * scale);
+        ctx.lineTo(w, cy + i * scale);
+        ctx.stroke();
     }
 
-    // Отрисовка полуплоскости для Части 2 (подсветка внешней отсекаемой зоны)
-    function drawClippingHalfPlane(a, b) {
-      const pA = worldToScreen(a.x, a.y);
-      const pB = worldToScreen(b.x, b.y);
-      const dx = pB.sx - pA.sx;
-      const dy = pB.sy - pA.sy;
-      const len = Math.hypot(dx, dy);
-      if (len < 1e-5) return;
+    drawLine2D(ctx, { x: 15, y: cy }, { x: w - 15, y: cy }, colorH, 1.5);
+    drawLine2D(ctx, { x: cx, y: h - 15 }, { x: cx, y: 15 }, colorV, 1.5);
 
-      // Направление вдоль ребра и нормаль вправо (в экранных координатах Y вниз, поэтому правая сторона — отсекаемая)
-      const ux = dx / len;
-      const uy = dy / len;
-      const nx = -uy;
-      const ny = ux;
-      const big = 3000;
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillStyle = colorH; ctx.fillText(labelH, w - 22, cy - 6);
+    ctx.fillStyle = colorV; ctx.fillText(labelV, cx + 6, 24);
 
-      ctx.save();
-      ctx.fillStyle = "rgba(239, 68, 68, 0.11)";
-      ctx.beginPath();
-      ctx.moveTo(pA.sx - ux * big, pA.sy - uy * big);
-      ctx.lineTo(pB.sx + ux * big, pB.sy + uy * big);
-      ctx.lineTo(pB.sx + ux * big + nx * big, pB.sy + uy * big + ny * big);
-      ctx.lineTo(pA.sx - ux * big + nx * big, pA.sy - uy * big + ny * big);
-      ctx.closePath();
-      ctx.fill();
+    const pts = transformedVertices.map(v => ({
+        x: cx + v[axisH] * scale,
+        y: cy - v[axisV] * scale
+    }));
 
-      // Бесконечная линия границы
-      ctx.strokeStyle = "#f43f5e";
-      ctx.lineWidth = 2;
-      ctx.setLineDash([8, 6]);
-      ctx.beginPath();
-      ctx.moveTo(pA.sx - ux * big, pA.sy - uy * big);
-      ctx.lineTo(pB.sx + ux * big, pB.sy + uy * big);
-      ctx.stroke();
-      ctx.restore();
+    for (const [i, j] of edges) {
+        drawLine2D(ctx, pts[i], pts[j], '#38bdf8', 1.8);
     }
+}
 
-    function render() {
-      drawCoordinateSystem();
-      const steps = getActiveSteps();
-      const step = steps[currentStepIdx];
+function updateAll() {
+    const transformedVertices = initialVertices.map(v => transformVertex(totalTransformMatrix, v));
 
-      if (mode === "part1" && dataP1 && step) {
-        const { xmin, ymin, xmax, ymax } = dataP1.rect;
-        const pBL = worldToScreen(xmin, ymin);
-        const pTR = worldToScreen(xmax, ymax);
+    renderMatrixTable();
+    draw3DScene(transformedVertices);
 
-        // Прямоугольное окно
-        ctx.save();
-        ctx.fillStyle = "rgba(34, 211, 238, 0.10)";
-        ctx.strokeStyle = "#22d3ee";
-        ctx.lineWidth = 2.5;
-        ctx.fillRect(pBL.sx, pTR.sy, pTR.sx - pBL.sx, pBL.sy - pTR.sy);
-        ctx.strokeRect(pBL.sx, pTR.sy, pTR.sx - pBL.sx, pBL.sy - pTR.sy);
-        ctx.restore();
+    drawOrthoProjection('canvasOxy', transformedVertices, 0, 1, '#ef4444', '#22c55e', 'X', 'Y');
+    drawOrthoProjection('canvasOxz', transformedVertices, 0, 2, '#ef4444', '#3b82f6', 'X', 'Z');
+    drawOrthoProjection('canvasOyz', transformedVertices, 1, 2, '#22c55e', '#3b82f6', 'Y', 'Z');
+}
 
-        // Базовые исходные отрезки (фоновые)
-        dataP1.segments.forEach((s) => {
-          drawSegment(s.x1, s.y1, s.x2, s.y2, "#334155", 1.5, true);
-        });
-
-        // Уже обработанные отрезки на данном шаге
-        step.completed.forEach((item) => {
-          item.discarded.forEach((d) => {
-            drawSegment(d.x1, d.y1, d.x2, d.y2, "rgba(239, 68, 68, 0.55)", 2, true);
-          });
-          if (item.accepted && item.clipped) {
-            drawSegment(item.clipped.x1, item.clipped.y1, item.clipped.x2, item.clipped.y2, "#22c55e", 3.5, false);
-          }
-        });
-
-        // Текущий активный отрезок в анимации
-        if (step.active) {
-          const act = step.active;
-          if (act.highlightEdge) {
-            drawSegment(
-              act.highlightEdge.x1, act.highlightEdge.y1,
-              act.highlightEdge.x2, act.highlightEdge.y2,
-              "#facc15", 4.5, false
-            );
-          }
-          act.discarded.forEach((d) => {
-            drawSegment(d.x1, d.y1, d.x2, d.y2, "#ef4444", 2.6, true);
-          });
-
-          const mainColor =
-            act.status === "rejected" ? "#ef4444" :
-            act.status === "accepted" ? "#22c55e" : "#38bdf8";
-
-          drawSegment(act.curA.x, act.curA.y, act.curB.x, act.curB.y, mainColor, 4, false);
-          drawHandle(act.curA.x, act.curA.y, "#38bdf8", codeToBinary(act.curA.code), 6);
-          drawHandle(act.curB.x, act.curB.y, "#38bdf8", codeToBinary(act.curB.code), 6);
-
-          act.intersections.forEach((pt) => drawHandle(pt.x, pt.y, "#facc15", "", 5.5));
-        }
-
-        // Интерактивные маркеры концов отрезков и углов окна для перетаскивания
-        dataP1.segments.forEach((s) => {
-          drawHandle(s.x1, s.y1, "#94a3b8", "", 4.5);
-          drawHandle(s.x2, s.y2, "#94a3b8", "", 4.5);
-        });
-        drawHandle(xmin, ymin, "#22d3ee", "", 5.5);
-        drawHandle(xmax, ymin, "#22d3ee", "", 5.5);
-        drawHandle(xmax, ymax, "#22d3ee", "", 5.5);
-        drawHandle(xmin, ymax, "#22d3ee", "", 5.5);
-
-      } else if (mode === "part2" && dataP2 && step) {
-        // Подсветка отсекающей полуплоскости текущего шага
-        if (step.clipEdge) {
-          drawClippingHalfPlane(step.clipEdge.a, step.clipEdge.b);
-        }
-
-        // Отсекающий выпуклый многоугольник
-        drawPolygon(dataP2.clipper, "#22d3ee", "rgba(34, 211, 238, 0.10)", 2.5, false);
-
-        // Исходный многоугольник (фоновый пунктир)
-        drawPolygon(dataP2.subject, "#475569", null, 1.5, true);
-
-        // Текущее состояние многоугольника на данном шаге
-        if (step.currentPoly && step.currentPoly.length >= 2) {
-          const fill = step.isFinal ? "rgba(34, 197, 94, 0.25)" : "rgba(56, 189, 248, 0.14)";
-          const stroke = step.isFinal ? "#22c55e" : "#38bdf8";
-          drawPolygon(step.currentPoly, stroke, fill, step.isFinal ? 3.2 : 2.2, false);
-        }
-
-        // Активное ребро отсекателя
-        if (step.clipEdge) {
-          drawSegment(
-            step.clipEdge.a.x, step.clipEdge.a.y,
-            step.clipEdge.b.x, step.clipEdge.b.y,
-            "#f43f5e", 4.5, false
-          );
-        }
-
-        // Проверяемое ребро S -> E многоугольника
-        if (step.testEdge) {
-          const { s, e, sIn, eIn } = step.testEdge;
-          const edgeColor = sIn && eIn ? "#22c55e" : (!sIn && !eIn ? "#ef4444" : "#f59e0b");
-          drawSegment(s.x, s.y, e.x, e.y, edgeColor, 4, false);
-          drawHandle(s.x, s.y, sIn ? "#22c55e" : "#ef4444", "S", 6);
-          drawHandle(e.x, e.y, eIn ? "#22c55e" : "#ef4444", "E", 6);
-        }
-
-        // Точки пересечения
-        if (step.intersections) {
-          step.intersections.forEach((pt) => drawHandle(pt.x, pt.y, "#facc15", "", 5.5));
-        }
-
-        // Интерактивные маркеры вершин обоих многоугольников для перетаскивания
-        dataP2.clipper.forEach((p, idx) => drawHandle(p.x, p.y, "#22d3ee", `W${idx + 1}`, 5.5));
-        dataP2.subject.forEach((p, idx) => drawHandle(p.x, p.y, "#a855f7", `P${idx + 1}`, 5.5));
-      }
-    }
-
-    function fitViewToBounds(points) {
-      if (!points || points.length === 0) return;
-      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-      for (const p of points) {
-        if (p.x < minX) minX = p.x;
-        if (p.x > maxX) maxX = p.x;
-        if (p.y < minY) minY = p.y;
-        if (p.y > maxY) maxY = p.y;
-      }
-      const padX = Math.max((maxX - minX) * 0.22, 4);
-      const padY = Math.max((maxY - minY) * 0.22, 4);
-      minX -= padX; maxX += padX; minY -= padY; maxY += padY;
-
-      const spanX = Math.max(maxX - minX, 1);
-      const spanY = Math.max(maxY - minY, 1);
-      scale = Math.max(6, Math.min(Math.min(canvas.width / spanX, canvas.height / spanY), 150));
-
-      const midX = (minX + maxX) / 2;
-      const midY = (minY + maxY) / 2;
-      offsetX = canvas.width / 2 - midX * scale;
-      offsetY = canvas.height / 2 + midY * scale;
-    }
-
-    // =========================================================================
-    // 5. ПЕРЕСЧЁТ ПРИ ВВОДЕ ИЛИ ПЕРЕТАСКИВАНИИ ВЕРШИН
-    // =========================================================================
-    function runPart1(autoFit = false, jumpToEnd = true) {
-      stopAnimation();
-      errorBox.textContent = "";
-      try {
-        const parsed = parsePart1Input(document.getElementById("part1-input").value);
-        const sim = buildPart1Simulation(parsed.segments, parsed.rect);
-        dataP1 = { ...parsed, sim };
-
-        if (autoFit) {
-          const pts = [
-            { x: parsed.rect.xmin, y: parsed.rect.ymin },
-            { x: parsed.rect.xmax, y: parsed.rect.ymax }
-          ];
-          parsed.segments.forEach((s) => pts.push({ x: s.x1, y: s.y1 }, { x: s.x2, y: s.y2 }));
-          fitViewToBounds(pts);
-        }
-
-        const lines = [
-          `Окно: [${parsed.rect.xmin}; ${parsed.rect.xmax}] × [${parsed.rect.ymin}; ${parsed.rect.ymax}]`,
-          "----------------------------------------"
-        ];
-        sim.results.forEach((r) => {
-          if (r.accepted && r.segment) {
-            lines.push(
-              `#${r.index} (${r.eqText}): ВИДИМ → (${r.segment.x1.toFixed(2)}, ${r.segment.y1.toFixed(2)}) — (${r.segment.x2.toFixed(2)}, ${r.segment.y2.toFixed(2)})`
-            );
-          } else {
-            lines.push(`#${r.index} (${r.eqText}): ОТБРОШЕН`);
-          }
-        });
-        logBox.textContent = lines.join("\n");
-
-        setStep(jumpToEnd ? sim.steps.length - 1 : 0);
-      } catch (err) {
-        errorBox.textContent = err.message;
-      }
-    }
-
-    function runPart2(autoFit = false, jumpToEnd = true) {
-      stopAnimation();
-      errorBox.textContent = "";
-      try {
-        const clipper = parsePolygonInput(document.getElementById("clipper-poly-input").value, "отсекающий многоугольник");
-        const subject = parsePolygonInput(document.getElementById("subject-poly-input").value, "исходный многоугольник");
-
-        if (!isConvexPolygon(clipper)) {
-          throw new Error("Отсекающий многоугольник должен быть выпуклым!");
-        }
-
-        const sim = buildPart2Simulation(subject, clipper);
-        dataP2 = { clipper, subject, sim };
-
-        if (autoFit) {
-          fitViewToBounds([...clipper, ...subject]);
-        }
-
-        const logLines = [
-          `Отсекатель: ${clipper.length} вершин (выпуклый)`,
-          `Исходный многоугольник: ${subject.length} вершин`,
-          `Итоговый многоугольник: ${sim.clippedPoly.length} вершин`,
-          "----------------------------------------"
-        ];
-        sim.clippedPoly.forEach((pt, idx) => {
-          logLines.push(`  V${idx + 1}: (${pt.x.toFixed(2)}, ${pt.y.toFixed(2)})`);
-        });
-        logBox.textContent = logLines.join("\n");
-
-        setStep(jumpToEnd ? sim.steps.length - 1 : 0);
-      } catch (err) {
-        errorBox.textContent = err.message;
-      }
-    }
-
-    // =========================================================================
-    // 6. ИНТЕРАКТИВНОЕ ПЕРЕТАСКИВАНИЕ ВЕРШИН НА ГРАФИКЕ
-    // =========================================================================
-    let dragTarget = null; // { type: 'pan' | 'p1_seg' | 'p1_rect' | 'p2_clipper' | 'p2_subject', ... }
-    let lastMouseSx = 0;
-    let lastMouseSy = 0;
-
-    function getCanvasCoords(e) {
-      const rect = canvas.getBoundingClientRect();
-      return {
-        sx: (e.clientX - rect.left) * (canvas.width / rect.width),
-        sy: (e.clientY - rect.top) * (canvas.height / rect.height)
-      };
-    }
-
-    function hitTestHandle(sx, sy) {
-      const hitRadius = 11;
-      const isNear = (wx, wy) => {
-        const p = worldToScreen(wx, wy);
-        return Math.hypot(p.sx - sx, p.sy - sy) <= hitRadius;
-      };
-
-      if (mode === "part1" && dataP1) {
-        for (let i = 0; i < dataP1.segments.length; i++) {
-          const s = dataP1.segments[i];
-          if (isNear(s.x1, s.y1)) return { type: "p1_seg", idx: i, end: 1 };
-          if (isNear(s.x2, s.y2)) return { type: "p1_seg", idx: i, end: 2 };
-        }
-        const r = dataP1.rect;
-        if (isNear(r.xmin, r.ymin)) return { type: "p1_rect", corner: "BL" };
-        if (isNear(r.xmax, r.ymin)) return { type: "p1_rect", corner: "BR" };
-        if (isNear(r.xmax, r.ymax)) return { type: "p1_rect", corner: "TR" };
-        if (isNear(r.xmin, r.ymax)) return { type: "p1_rect", corner: "TL" };
-      } else if (mode === "part2" && dataP2) {
-        for (let i = 0; i < dataP2.subject.length; i++) {
-          if (isNear(dataP2.subject[i].x, dataP2.subject[i].y)) {
-            return { type: "p2_subject", idx: i };
-          }
-        }
-        for (let i = 0; i < dataP2.clipper.length; i++) {
-          if (isNear(dataP2.clipper[i].x, dataP2.clipper[i].y)) {
-            return { type: "p2_clipper", idx: i };
-          }
-        }
-      }
-      return null;
-    }
-
-    canvas.addEventListener("mousedown", (e) => {
-      const { sx, sy } = getCanvasCoords(e);
-      lastMouseSx = sx;
-      lastMouseSy = sy;
-      const hit = hitTestHandle(sx, sy);
-      if (hit) {
-        stopAnimation();
-        dragTarget = hit;
-        canvas.style.cursor = "move";
-      } else {
-        dragTarget = { type: "pan" };
-        canvas.style.cursor = "grabbing";
-      }
+// 5. АДАПТАЦИЯ РАЗМЕРА ХОЛСТОВ И УПРАВЛЕНИЕ МЫШЬЮ
+function resizeCanvases() {
+    const ids = ['canvas3D', 'canvasOxy', 'canvasOxz', 'canvasOyz'];
+    ids.forEach(id => {
+        const c = document.getElementById(id);
+        c.width = c.parentElement.clientWidth;
+        c.height = c.parentElement.clientHeight;
     });
+    updateAll();
+}
 
-    window.addEventListener("mousemove", (e) => {
-      const { sx, sy } = getCanvasCoords(e);
-      const wPos = screenToWorld(sx, sy);
-      coordsReadout.textContent = `X: ${wPos.wx.toFixed(2)}, Y: ${wPos.wy.toFixed(2)}`;
+window.addEventListener('resize', resizeCanvases);
 
-      if (!dragTarget) {
-        canvas.style.cursor = hitTestHandle(sx, sy) ? "move" : "grab";
-        return;
-      }
+const c3d = document.getElementById('canvas3D');
+let isDragging = false;
+let lastMouse = { x: 0, y: 0 };
 
-      if (dragTarget.type === "pan") {
-        offsetX += sx - lastMouseSx;
-        offsetY += sy - lastMouseSy;
-        lastMouseSx = sx;
-        lastMouseSy = sy;
-        render();
-        return;
-      }
+c3d.addEventListener('mousedown', e => {
+    isDragging = true;
+    lastMouse = { x: e.clientX, y: e.clientY };
+});
+window.addEventListener('mouseup', () => isDragging = false);
+window.addEventListener('mousemove', e => {
+    if (!isDragging) return;
+    const dx = e.clientX - lastMouse.x;
+    const dy = e.clientY - lastMouse.y;
+    camYaw += dx * 0.01;
+    camPitch += dy * 0.01;
+    lastMouse = { x: e.clientX, y: e.clientY };
+    updateAll();
+});
 
-      // Привязка к шагу 0.5 для аккуратных координат (удерживая Shift — плавно)
-      const snap = (val) => (e.shiftKey ? Number(val.toFixed(2)) : Math.round(val * 2) / 2);
-      const nx = snap(wPos.wx);
-      const ny = snap(wPos.wy);
+c3d.addEventListener('wheel', e => {
+    e.preventDefault();
+    camZoom = Math.max(25, Math.min(200, camZoom - e.deltaY * 0.05));
+    updateAll();
+});
 
-      if (dragTarget.type === "p1_seg" && dataP1) {
-        const seg = dataP1.segments[dragTarget.idx];
-        if (dragTarget.end === 1) { seg.x1 = nx; seg.y1 = ny; }
-        else { seg.x2 = nx; seg.y2 = ny; }
-        document.getElementById("part1-input").value = serializePart1Input(dataP1.segments, dataP1.rect);
-        runPart1(false, true);
-      } else if (dragTarget.type === "p1_rect" && dataP1) {
-        const r = dataP1.rect;
-        if (dragTarget.corner.includes("L") && nx < r.xmax - 0.5) r.xmin = nx;
-        if (dragTarget.corner.includes("R") && nx > r.xmin + 0.5) r.xmax = nx;
-        if (dragTarget.corner.includes("B") && ny < r.ymax - 0.5) r.ymin = ny;
-        if (dragTarget.corner.includes("T") && ny > r.ymin + 0.5) r.ymax = ny;
-        document.getElementById("part1-input").value = serializePart1Input(dataP1.segments, dataP1.rect);
-        runPart1(false, true);
-      } else if (dragTarget.type === "p2_subject" && dataP2) {
-        dataP2.subject[dragTarget.idx] = { x: nx, y: ny };
-        document.getElementById("subject-poly-input").value = serializePolygonInput(dataP2.subject);
-        runPart2(false, true);
-      } else if (dragTarget.type === "p2_clipper" && dataP2) {
-        const candidate = dataP2.clipper.map((p, i) => (i === dragTarget.idx ? { x: nx, y: ny } : { ...p }));
-        if (isConvexPolygon(candidate)) {
-          dataP2.clipper = candidate;
-          document.getElementById("clipper-poly-input").value = serializePolygonInput(dataP2.clipper);
-          runPart2(false, true);
-        }
-      }
-    });
+['px', 'py', 'pz', 'vx', 'vy', 'vz'].forEach(id => {
+    document.getElementById(id).addEventListener('input', updateAll);
+});
 
-    window.addEventListener("mouseup", () => {
-      dragTarget = null;
-      canvas.style.cursor = "grab";
-    });
-
-    // Зум колесиком мыши
-    canvas.addEventListener("wheel", (e) => {
-      e.preventDefault();
-      const { sx, sy } = getCanvasCoords(e);
-      const before = screenToWorld(sx, sy);
-      const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
-      scale = Math.max(5, Math.min(scale * factor, 250));
-      offsetX = sx - before.wx * scale;
-      offsetY = sy + before.wy * scale;
-      render();
-    }, { passive: false });
-
-    // =========================================================================
-    // 7. КНОПКИ УПРАВЛЕНИЯ И ВКЛАДКИ
-    // =========================================================================
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        stopAnimation();
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        mode = btn.dataset.mode;
-
-        document.getElementById("part1-controls").classList.toggle("hidden", mode !== "part1");
-        document.getElementById("part2-controls").classList.toggle("hidden", mode !== "part2");
-
-        if (mode === "part1") runPart1(true, false);
-        else runPart2(true, false);
-      });
-    });
-
-    btnPlay.addEventListener("click", () => {
-      if (playTimer) stopAnimation();
-      else startAnimation();
-    });
-
-    document.getElementById("btn-step-reset").addEventListener("click", () => { stopAnimation(); setStep(0); });
-    document.getElementById("btn-step-prev").addEventListener("click", () => { stopAnimation(); setStep(currentStepIdx - 1); });
-    document.getElementById("btn-step-next").addEventListener("click", () => { stopAnimation(); setStep(currentStepIdx + 1); });
-    document.getElementById("btn-step-end").addEventListener("click", () => { stopAnimation(); setStep(getActiveSteps().length - 1); });
-
-    document.getElementById("btn-apply-p1").addEventListener("click", () => runPart1(false, false));
-    document.getElementById("btn-apply-p2").addEventListener("click", () => runPart2(false, false));
-
-    document.getElementById("file-p1").addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        document.getElementById("part1-input").value = reader.result;
-        runPart1(true, false);
-      };
-      reader.readAsText(file);
-    });
-
-    document.getElementById("file-p2").addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const text = reader.result.trim();
-        if (text.includes("---")) {
-          const [a, b] = text.split("---");
-          document.getElementById("clipper-poly-input").value = a.trim();
-          document.getElementById("subject-poly-input").value = b.trim();
-        } else {
-          document.getElementById("subject-poly-input").value = text;
-        }
-        runPart2(true, false);
-      };
-      reader.readAsText(file);
-    });
-
-    document.getElementById("btn-preset-p1").addEventListener("click", () => {
-      document.getElementById("part1-input").value = `5
--12 -4 14 9
--10 8 -2 12
-2 1 6 5
--14 -9 12 -7
--4 11 -4 -11
--8 -6 8 6`;
-      runPart1(true, false);
-    });
-
-    document.getElementById("btn-preset-p1-2").addEventListener("click", () => {
-      document.getElementById("part1-input").value = `5
--15 -10 15 10
--12 5 12 -5
-0 -12 0 12
--14 -12 -10 -10
--3 -2 4 3
--6 -4 6 4`;
-      runPart1(true, false);
-    });
-
-    document.getElementById("btn-preset-p2").addEventListener("click", () => {
-      document.getElementById("clipper-poly-input").value = `-7 -5
-7 -5
-9 2
-0 8
--9 2`;
-      document.getElementById("subject-poly-input").value = `-11 -2
--2 -9
-11 -1
-8 10
--4 7
--10 3`;
-      runPart2(true, false);
-    });
-
-    document.getElementById("btn-fit").addEventListener("click", () => {
-      if (mode === "part1") runPart1(true, false);
-      else runPart2(true, false);
-    });
-
-    document.getElementById("btn-zoom-in").addEventListener("click", () => {
-      scale = Math.min(scale * 1.25, 250);
-      render();
-    });
-
-    document.getElementById("btn-zoom-out").addEventListener("click", () => {
-      scale = Math.max(scale / 1.25, 5);
-      render();
-    });
-
-    // Стартовый запуск с первого шага, чтобы сразу было удобно нажать «▶ Анимация»
-    runPart1(true, false);
-  </script>
+resizeCanvases();
+</script>
 </body>
 </html>
